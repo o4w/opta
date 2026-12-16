@@ -36,7 +36,7 @@
 html, body { height: 100%; margin: 0; background: var(--bg-tertiary); color: var(--text-normal); font: 15px/1.45 'Inter', system-ui, -apple-system, sans-serif; overflow: hidden; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 6px; background: var(--bg-modifier-hover); transition: background .15s, color .15s, transform .08s; }
 button:hover:not(:disabled) { background: var(--bg-modifier-active); }
-button:disabled { opacity: .45; cursor: not-allowed; }
+button:disabled { opacity: .6; cursor: not-allowed; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 input, select { font: inherit; color: var(--header-primary); background: var(--bg-tertiary); border: 1px solid #1a1b1e; border-radius: 6px; padding: 10px 12px; width: 100%; }
 .btn-brand { background: var(--brand); color: #fff; font-weight: 600; }
@@ -60,7 +60,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 #jf { display: grid; gap: 16px; text-align: start; }
 #jf label { display: grid; gap: 6px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--header-secondary); }
 #jbtn { min-height: 44px; font-size: 15px; margin-top: 4px; }
-.err { color: var(--red); margin: 0; min-height: 1.2em; font-size: 13px; font-weight: 500; }
+.err { color: var(--yellow); margin: 0; min-height: 1.2em; font-size: 13px; font-weight: 500; text-align: center; }
 
 /* APP LAYOUT (DISCORD STYLE) */
 #app { height: 100dvh; display: flex; width: 100%; overflow: hidden; }
@@ -255,7 +255,7 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
     <form id="jf" novalidate>
       <label>Kullanıcı Adı <input id="nm" maxlength="20" autocomplete="nickname" placeholder="ör. Emre"></label>
       <label>Sunucu / Oda Kodu <input id="rm" maxlength="30" autocapitalize="off" spellcheck="false"></label>
-      <button class="btn-brand" id="jbtn">Sunucuya Katıl</button>
+      <button type="submit" class="btn-brand" id="jbtn">Sunucuya Katıl</button>
       <p class="err" id="jerr" role="alert"></p>
     </form>
   </section>
@@ -508,58 +508,113 @@ function setFx(n){
 $('#fxg').innerHTML=Object.entries(FXN).map(([k,v])=>`<button data-fx="${k}" aria-pressed="false">${v}</button>`).join('');
 
 function setClean(on){
-  cleanOn=on;try{srcN.disconnect()}catch(e){}
+  cleanOn=on;
+  if(!srcN)return;
+  try{srcN.disconnect()}catch(e){}
   if(on)srcN.connect(hp);else{srcN.connect(inG);gate.gain.cancelScheduledValues(0);gate.gain.value=1}
-  const t=raw.getAudioTracks()[0];
+  const t=raw&&raw.getAudioTracks()[0];
   if(t&&t.applyConstraints)t.applyConstraints({echoCancellation:true,autoGainControl:true,noiseSuppression:on}).catch(()=>{});
   $('#clean').checked=on;store.set('opta-clean',on);
 }
 const gbuf=new Float32Array(1024);let gOpen=0;
 setInterval(()=>{
-  if(!ctx||!cleanOn)return;
+  if(!ctx||!cleanOn||!gateAn)return;
   gateAn.getFloatTimeDomainData(gbuf);let s=0;for(let i=0;i<gbuf.length;i++)s+=gbuf[i]*gbuf[i];
   const now=performance.now();if(Math.sqrt(s/gbuf.length)>.012)gOpen=now;
   const want=now-gOpen<350?1:0;gate.gain.setTargetAtTime(want,ctx.currentTime,want?.01:.08);
 },20);
 
+/* ---------- SAFE MIC HELPER ---------- */
+function getMicWithTimeout(ms=4000){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return Promise.resolve(null);
+  return Promise.race([
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:cleanOn,autoGainControl:true}}).catch(()=>null),
+    new Promise(res=>setTimeout(()=>res(null),ms))
+  ]);
+}
+
 /* ---------- JOIN ---------- */
-$('#jf').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const nm=$('#nm').value.trim().slice(0,20),rm=clean($('#rm').value);
-  if(!nm||!rm){err('Kullanıcı adı ve oda kodu gerekli.');return}
-  if(typeof Peer==='undefined'){err('Bağlantı kütüphanesi yüklenemedi. Sayfayı yenile.');return}
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err('Mikrofona erişilemiyor. HTTPS bağlantısı gerekli.');return}
-  $('#jbtn').disabled=true;err('');
-  cleanOn=store.get('opta-clean',true);
-  try{raw=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:cleanOn,autoGainControl:true}})}
-  catch(x){$('#jbtn').disabled=false;err('Mikrofon izni verilmedi. Tarayıcı izinlerini kontrol et.');return}
-  store.set('opta-name',nm);
-  me.name=nm;me.color=COLORS[hash(nm)%COLORS.length];room=rm;
-  try{history.replaceState(null,'','#'+rm)}catch(x){}
-  ctx=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();
-  srcN=ctx.createMediaStreamSource(raw);
-  hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=85;
-  lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;
-  gate=ctx.createGain();gateAn=ctx.createAnalyser();gateAn.fftSize=1024;
-  inG=ctx.createGain();
-  hp.connect(lp);lp.connect(gate);lp.connect(gateAn);gate.connect(inG);
-  meAn=ctx.createAnalyser();meAn.fftSize=512;
-  dest=ctx.createMediaStreamDestination();out=dest.stream;
-  bus=ctx.createGain();bus.connect(dest);monG=ctx.createGain();monG.gain.value=0;bus.connect(monG);monG.connect(ctx.destination);
-  setClean(cleanOn);setFx('normal');
-  $('#join').classList.add('hide');$('#app').classList.remove('hide');
-  $('#rname').textContent=rm;
-  $('#rail-srv').textContent=initials(rm);
-  $('#me-nm').textContent=nm;
-  $('#me-av').textContent=initials(nm);
-  $('#me-av').style.setProperty('--c',me.color);
-  tile(me,true);renderLists();start();
-  blip(520,.08);setTimeout(()=>blip(780,.1),70);
-  sys('Sunucuya bağlandın. Davet linkini kopyalayıp arkadaşlarını çağırabilirsin.');
-});
+async function joinRoom(e){
+  if(e)e.preventDefault();
+  const btn=$('#jbtn');
+  if(btn.disabled)return;
+  const nm=$('#nm').value.trim().slice(0,20);
+  const rm=clean($('#rm').value);
+  if(!nm){err('Lütfen bir kullanıcı adı yaz.');$('#nm').focus();return}
+  if(!rm){err('Lütfen bir oda kodu yaz.');$('#rm').focus();return}
+  if(typeof Peer==='undefined'){err('Bağlantı kütüphanesi yüklenemedi. İnternetini kontrol edip sayfayı yenile.');return}
+
+  btn.disabled=true;
+  btn.textContent='Bağlanılıyor...';
+  err('Mikrofon ve ses motoru hazırlanıyor...');
+
+  try{
+    cleanOn=store.get('opta-clean',true);
+    raw=await getMicWithTimeout(4000);
+
+    store.set('opta-name',nm);
+    me.name=nm;me.color=COLORS[hash(nm)%COLORS.length];room=rm;
+    try{history.replaceState(null,'','#'+rm)}catch(x){}
+
+    ctx=new(window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==='suspended')await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,1000))]);
+
+    hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=85;
+    lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;
+    gate=ctx.createGain();gateAn=ctx.createAnalyser();gateAn.fftSize=1024;
+    inG=ctx.createGain();
+    hp.connect(lp);lp.connect(gate);lp.connect(gateAn);gate.connect(inG);
+    meAn=ctx.createAnalyser();meAn.fftSize=512;
+    dest=ctx.createMediaStreamDestination();out=dest.stream;
+    bus=ctx.createGain();bus.connect(dest);monG=ctx.createGain();monG.gain.value=0;bus.connect(monG);monG.connect(ctx.destination);
+
+    if(raw){
+      srcN=ctx.createMediaStreamSource(raw);
+      setClean(cleanOn);
+    }else{
+      me.muted=true;
+      $('#bmic').classList.add('off');$('#bmic').setAttribute('aria-pressed','true');
+      $('#pmic').classList.add('off');
+      $('#me-sub').textContent='Mikrofon Yok (Dinleyici)';
+    }
+    setFx('normal');
+
+    $('#join').classList.add('hide');
+    $('#app').classList.remove('hide');
+    $('#rname').textContent=rm;
+    $('#rail-srv').textContent=initials(rm);
+    $('#me-nm').textContent=nm;
+    $('#me-av').textContent=initials(nm);
+    $('#me-av').style.setProperty('--c',me.color);
+
+    tile(me,true);renderLists();start();
+    blip(520,.08);setTimeout(()=>blip(780,.1),70);
+    if(raw){
+      sys('Sunucuya bağlandın. Davet linkini kopyalayıp arkadaşlarını çağırabilirsin.');
+    }else{
+      sys('Mikrofon bulunamadı veya izin verilmedi; odaya dinleyici modunda katıldın.');
+      toast('Mikrofon erişimi yok, dinleyici modundasın');
+    }
+  }catch(ex){
+    btn.disabled=false;
+    btn.textContent='Sunucuya Katıl';
+    err('Başlatma hatası: '+(ex&&ex.message?ex.message:'Bilinmeyen hata'));
+  }
+}
+
+$('#jf').addEventListener('submit',joinRoom);
+$('#jbtn').addEventListener('click',joinRoom);
 
 function start(){
-  peer=new Peer();
+  status('Sinyal sunucusuna bağlanılıyor…');
+  peer=new Peer({
+    config:{
+      iceServers:[
+        {urls:'stun:stun.l.google.com:19302'},
+        {urls:'stun:stun1.l.google.com:19302'}
+      ]
+    }
+  });
   peer.on('open',id=>{me.id=id;claim(true)});
   peer.on('connection',c=>wire(c));
   peer.on('call',call=>{
@@ -567,12 +622,19 @@ function start(){
     call.answer(out);onCall(call);
   });
   peer.on('disconnected',()=>{status('Yeniden bağlanıyor…');setTimeout(()=>{try{peer.destroyed||peer.reconnect()}catch(e){}},1500)});
-  peer.on('error',e=>{if(e.type!=='peer-unavailable')status('Hata: '+e.type)});
+  peer.on('error',e=>{if(e.type!=='peer-unavailable')status('Bağlantı hatası: '+e.type)});
 }
 
 function claim(first){
   if(lobby)return;
-  const l=new Peer(PFX+room);
+  const l=new Peer(PFX+room,{
+    config:{
+      iceServers:[
+        {urls:'stun:stun.l.google.com:19302'},
+        {urls:'stun:stun1.l.google.com:19302'}
+      ]
+    }
+  });
   l.on('open',()=>{
     lobby=l;
     if(first)status(peers.size?'Genel Ses / Bağlı':'Oda kuruldu, bekleniyor');
@@ -706,7 +768,6 @@ function renderLists(){
   const all=[me,...[...peers.values()].filter(p=>p.hello)];
   $('#rcount').textContent=all.length;
 
-  // Left Sidebar Voice Channel Users
   $('#vc-list').innerHTML=all.map(u=>{
     const self=u===me;
     const icons=(u.muted?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/></svg>':'')
@@ -719,7 +780,6 @@ function renderLists(){
     </div>`;
   }).join('');
 
-  // Right Member List
   $('#mem-list').innerHTML=all.map(u=>{
     const self=u===me;
     const sub=u.sharing?'Ekran paylaşıyor':(u.fx!=='normal'?FXN[u.fx]+' efekti':'Genel Ses kanalında');
@@ -821,6 +881,7 @@ $('#reacts').innerHTML=REACTS.map(e=>`<button data-e="${e}" aria-label="Tepki ${
 $('#reacts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;float(me.el,b.dataset.e);bc({t:'react',e:b.dataset.e})});
 
 function setMute(v){
+  if(!raw){toast('Mikrofon bağlı değil');return}
   me.muted=v;raw.getAudioTracks().forEach(t=>t.enabled=!v);
   $('#bmic').classList.toggle('off',v);$('#bmic').setAttribute('aria-pressed',v);
   $('#pmic').classList.toggle('off',v);
@@ -843,7 +904,7 @@ function setDeaf(v){
   for(const p of peers.values())applyVol(p);
   if(stageOwner&&stageOwner!=='me')$('#sv').muted=v;
   $('#bdeaf').classList.toggle('off',v);$('#bdeaf').setAttribute('aria-pressed',v);
-  setMute(v);
+  if(raw)setMute(v);else{tile(me,true);renderLists();sendSt()}
 }
 $('#bmic').onclick=$('#pmic').onclick=()=>{if(me.deaf)setDeaf(false);else setMute(!me.muted);blip(me.muted?380:680,.07)};
 $('#bdeaf').onclick=()=>{setDeaf(!me.deaf);blip(me.deaf?280:580,.07)};
@@ -857,7 +918,7 @@ $('#bfx').onclick=$('#pfx').onclick=$('#bset').onclick=$('#me-dock').onclick=()=
 $('#fxclose').onclick=()=>$('#fxpop').classList.add('hide');
 $('#fxg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setFx(b.dataset.fx);tile(me,true);renderLists();sendSt();toast('Efekt: '+FXN[me.fx])});
 $('#clean').onchange=e=>{setClean(e.target.checked);toast(e.target.checked?'Gürültü engelleme aktif':'Gürültü engelleme kapalı')};
-$('#mon').onchange=e=>{monG.gain.value=e.target.checked?1:0};
+$('#mon').onchange=e=>{if(monG)monG.gain.value=e.target.checked?1:0};
 $('#vm').value=Math.round(volM*100);$('#vmo').textContent=$('#vm').value+'%';
 $('#vm').oninput=e=>{
   volM=e.target.value/100;$('#vmo').textContent=e.target.value+'%';store.set('opta-vm',volM);
