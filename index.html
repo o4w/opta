@@ -43,6 +43,7 @@ input, select { font: inherit; color: var(--header-primary); background: var(--b
 .btn-brand:hover:not(:disabled) { background: var(--brand-hover); }
 .btn-danger { background: var(--red); color: #fff; font-weight: 600; }
 .btn-danger:hover:not(:disabled) { background: var(--red-hover); }
+.btn-sm { padding: 5px 9px; font-size: 12px; font-weight: 600; }
 svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .hide { display: none !important; }
 .note { color: var(--text-muted); font-size: 13px; margin: 0; }
@@ -220,6 +221,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 input[type=range] { padding: 0; height: 24px; border: 0; background: transparent; accent-color: var(--brand); }
 .modal { position: fixed; inset: 0; background: #000b; display: grid; place-items: center; z-index: 30; padding: 16px; }
 .wbox { background: var(--bg-primary); border-radius: 8px; padding: 24px; width: min(440px, 100%); text-align: center; max-height: 100%; overflow-y: auto; box-shadow: 0 12px 36px #000c; }
+.wbox.admin-box { width: min(680px, 100%); text-align: start; }
 .wbox h2 { margin: 0 0 6px; font-size: 20px; color: var(--header-primary); }
 .wbox > p { margin: 0 0 14px; color: var(--header-secondary); font-size: 14px; }
 .wrap { position: relative; width: min(300px, 72vw); aspect-ratio: 1; margin: 0 auto; }
@@ -229,6 +231,21 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
 #wres em { font-style: normal; color: var(--green-bright); font-weight: 700; }
 .wbtn { display: flex; gap: 8px; margin-top: 12px; }
 .wbtn button { flex: 1; padding: 10px; font-weight: 600; }
+
+/* ADMIN PANEL STYLES */
+.admin-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.stat-card { background: var(--bg-secondary); padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border-subtle); }
+.stat-card small { display: block; color: var(--text-muted); font-size: 12px; }
+.stat-card b { font-size: 18px; color: var(--header-primary); }
+.room-table-wrap { max-height: 300px; overflow: auto; border: 1px solid var(--border-subtle); border-radius: 6px; background: var(--bg-secondary); }
+table.room-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.room-tbl th, table.room-tbl td { padding: 9px 10px; border-bottom: 1px solid #1f2023; text-align: start; }
+table.room-tbl th { background: var(--bg-tertiary); color: var(--header-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; position: sticky; top: 0; }
+.badge-live { background: #23a55a2b; color: var(--green-bright); padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.badge-idle { background: #949ba422; color: var(--text-muted); padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.row-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+
 #tap { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 25; padding: 10px 18px; }
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--bg-floating); color: #fff; padding: 10px 16px; border-radius: 6px; z-index: 40; font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .2s; box-shadow: 0 4px 16px #0009; }
 #toast.show { opacity: 1; }
@@ -241,6 +258,7 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
   .sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); transition: transform .2s; box-shadow: 8px 0 24px #0009; }
   .sidebar.open { transform: translateX(0); }
   #mob-menu { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; }
+  .admin-stats { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -270,6 +288,7 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
     <button class="rail-item green" id="rail-invite" title="Davet Linkini Kopyala"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="rail-item" id="rail-wheel" title="Doğruluk mu Cesaret mi Çarkı"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></button>
     <div class="rail-spacer"></div>
+    <button class="rail-item" id="rail-admin" title="Admin Paneli"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></button>
   </nav>
 
   <!-- 2. CHANNEL SIDEBAR -->
@@ -303,6 +322,10 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
         <button class="ch-btn" id="side-wheel">
           <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
           <span>Çark Çevir</span>
+        </button>
+        <button class="ch-btn" id="side-admin">
+          <svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Admin Paneli</span>
         </button>
       </div>
     </div>
@@ -421,6 +444,70 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
   </div>
 </div>
 
+<!-- ADMIN PANEL MODAL -->
+<div id="admin-modal" class="modal hide" role="dialog" aria-label="Admin Paneli">
+  <div class="wbox admin-box">
+    <!-- ADMIN LOGIN -->
+    <div id="admin-login">
+      <div class="admin-top">
+        <h2>Admin Paneli Girişi</h2>
+        <button type="button" id="admin-close-1">Kapat</button>
+      </div>
+      <p>Oluşturulan odaları görüntülemek ve yönetmek için admin şifresini gir.</p>
+      <form id="admin-lf" style="display:grid;gap:12px">
+        <label style="display:grid;gap:6px;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--header-secondary)">
+          Admin Şifresi
+          <input id="admin-pw" type="password" autocomplete="current-password" placeholder="Şifre girin (varsayılan: opta123)">
+        </label>
+        <div class="wbtn" style="margin-top:4px">
+          <button type="submit" class="btn-brand">Giriş Yap</button>
+        </div>
+        <p class="err" id="admin-err" role="alert"></p>
+      </form>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="admin-dash" class="hide">
+      <div class="admin-top">
+        <div>
+          <h2 style="margin:0">Oluşturulan Odalar</h2>
+          <p class="note">Bu tarayıcıda oluşturulan ve bağlanılan odaların listesi</p>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" id="admin-lock" class="btn-sm">Kilitle</button>
+          <button type="button" id="admin-close-2" class="btn-sm">Kapat</button>
+        </div>
+      </div>
+
+      <div class="admin-stats">
+        <div class="stat-card"><small>Toplam Oda</small><b id="adm-total">0</b></div>
+        <div class="stat-card"><small>Aktif Oda</small><b id="adm-active">0</b></div>
+        <div class="stat-card"><small>Aktif Odadaki Kişi</small><b id="adm-users">0</b></div>
+      </div>
+
+      <div class="room-table-wrap">
+        <table class="room-tbl">
+          <thead>
+            <tr>
+              <th>Oda Kodu</th>
+              <th>Kuran / Son Kişi</th>
+              <th>Kişi Sayısı</th>
+              <th>Durum</th>
+              <th>Tarih</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="adm-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="wbtn" style="margin-top:14px">
+        <button type="button" id="adm-clear" class="btn-danger">Tüm Oda Kayıtlarını Sil</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <button id="tap" class="btn-brand hide">Sesi Etkinleştirmek İçin Dokun</button>
 <div id="toast" role="status"></div>
 
@@ -429,6 +516,7 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
 {
 const $=s=>document.querySelector(s);
 const PFX='opta-v1-';
+const ADMIN_PASS='opta123';
 const COLORS=['#5865f2','#3ba55c','#faa61a','#eb459e','#00a8fc','#ed4245'];
 const REACTS=['😂','🔥','👏','❤️','😮','🎉','💀','🤡'];
 const FXN={normal:'Normal',robot:'Robot',uzayli:'Uzaylı',telsiz:'Telsiz',magara:'Mağara'};
@@ -440,6 +528,7 @@ const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const initials=n=>(n||'?').trim().split(/\s+/).slice(0,2).map(w=>[...w][0]||'').join('').toLocaleUpperCase('tr')||'?';
 const rnd=n=>Math.floor(Math.random()*n);
 const nowTime=()=>new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+const nowDate=()=>new Date().toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const clean=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30).replace(/-+$/,'');
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
@@ -450,9 +539,41 @@ let srcN=null,hp=null,lp=null,gate=null,gateAn=null,cleanOn=true;
 let myScreen=null;const scrCalls=new Map();let stageOwner=null;
 let volM=store.get('opta-vm',1);const volP=store.get('opta-vp',{});let volTarget=null;
 let activeTab='voice';
+let adminAuthed=false;
 
 $('#nm').value=store.get('opta-name','');
 $('#rm').value=clean(decodeURIComponent(location.hash.slice(1)))||('oda-'+(1000+rnd(9000)));
+
+/* ---------- ROOM REGISTRY FOR ADMIN ---------- */
+function getRooms(){
+  const list=store.get('opta-rooms',[]);
+  return Array.isArray(list)?list:[];
+}
+function saveRooms(list){
+  store.set('opta-rooms',list);
+  if(adminAuthed)renderAdminRooms();
+}
+function upsertRoom(code,owner,usersCount){
+  if(!code)return;
+  const list=getRooms();
+  const idx=list.findIndex(r=>r.code===code);
+  const item={
+    code,
+    owner:owner||'-',
+    users:typeof usersCount==='number'?usersCount:1,
+    active:!!room&&room===code,
+    createdAt:idx>=0?list[idx].createdAt:nowDate(),
+    updatedAt:nowDate()
+  };
+  if(idx>=0)list[idx]=item;
+  else list.unshift(item);
+  saveRooms(list);
+}
+function syncCurrentRoomStats(){
+  if(!room)return;
+  const count=1+[...peers.values()].filter(p=>p.hello).length;
+  upsertRoom(room,me.name,count);
+}
 
 const err=t=>$('#jerr').textContent=t;
 const status=t=>$('#rstat').textContent=t;
@@ -587,6 +708,7 @@ async function joinRoom(e){
     $('#me-av').textContent=initials(nm);
     $('#me-av').style.setProperty('--c',me.color);
 
+    upsertRoom(rm,nm,1);
     tile(me,true);renderLists();start();
     blip(520,.08);setTimeout(()=>blip(780,.1),70);
     if(raw){
@@ -716,7 +838,7 @@ function drop(id){
   hideStage(id);
   p.el&&p.el.remove();
   if(p.hello){sys(p.name+' odadan ayrıldı');blip(330,.12)}
-  renderLists();
+  renderLists();syncCurrentRoomStats();
   if(!lobby)setTimeout(()=>{if(!lobby&&me.id&&[me.id,...peers.keys()].sort()[0]===me.id)claim(false)},1200+rnd(1000));
 }
 const bc=m=>{for(const p of peers.values())if(p.conn&&p.conn.open)try{p.conn.send(m)}catch(e){}};
@@ -733,7 +855,7 @@ function onData(p,d){
         if(myScreen&&!scrCalls.has(p.id))shareTo(p.id);
       }
       applyVol(p);
-      tile(p);renderLists();break;
+      tile(p);renderLists();syncCurrentRoomStats();break;
     case 'st':p.muted=!!d.muted;p.deaf=!!d.deaf;p.fx=FXN[d.fx]?d.fx:'normal';p.sharing=!!d.sharing;if(!p.sharing)hideStage(p.id);tile(p);renderLists();break;
     case 'chat':{const x=String(d.x||'').slice(0,500);addMsg(p.name,p.color,x);break}
     case 'react':if(REACTS.includes(d.e)){float(p.el,d.e);blip(1200,.05,'sine',.05)}break;
@@ -911,7 +1033,7 @@ $('#bdeaf').onclick=()=>{setDeaf(!me.deaf);blip(me.deaf?280:580,.07)};
 
 document.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='m'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&raw)$('#bmic').click();
-  if(e.key==='Escape'){$('#volpop').classList.add('hide');$('#fxpop').classList.add('hide');if(!spinning)$('#wheel').classList.add('hide')}
+  if(e.key==='Escape'){$('#volpop').classList.add('hide');$('#fxpop').classList.add('hide');$('#admin-modal').classList.add('hide');if(!spinning)$('#wheel').classList.add('hide')}
 });
 
 $('#bfx').onclick=$('#pfx').onclick=$('#bset').onclick=$('#me-dock').onclick=()=>$('#fxpop').classList.remove('hide');
@@ -931,6 +1053,94 @@ $('#volclose').onclick=()=>$('#volpop').classList.add('hide');
 $('#vp').oninput=e=>{if(!volTarget)return;volP[volTarget.name]=e.target.value/100;$('#vpo').textContent=e.target.value+'%';store.set('opta-vp',volP);applyVol(volTarget)};
 
 $('#rail-wheel').onclick=$('#side-wheel').onclick=openWheel;
+
+/* ---------- ADMIN PANEL ---------- */
+function openAdmin(){
+  $('#admin-err').textContent='';
+  $('#admin-pw').value='';
+  $('#admin-login').classList.toggle('hide',adminAuthed);
+  $('#admin-dash').classList.toggle('hide',!adminAuthed);
+  $('#admin-modal').classList.remove('hide');
+  if(adminAuthed)renderAdminRooms();
+  else setTimeout(()=>$('#admin-pw').focus(),50);
+}
+function closeAdmin(){
+  $('#admin-modal').classList.add('hide');
+}
+$('#rail-admin').onclick=$('#side-admin').onclick=openAdmin;
+$('#admin-close-1').onclick=$('#admin-close-2').onclick=closeAdmin;
+$('#admin-lock').onclick=()=>{
+  adminAuthed=false;
+  $('#admin-login').classList.remove('hide');
+  $('#admin-dash').classList.add('hide');
+  $('#admin-pw').value='';
+  toast('Admin paneli kilitlendi');
+};
+$('#admin-lf').addEventListener('submit',e=>{
+  e.preventDefault();
+  if($('#admin-pw').value===ADMIN_PASS){
+    adminAuthed=true;
+    $('#admin-err').textContent='';
+    $('#admin-login').classList.add('hide');
+    $('#admin-dash').classList.remove('hide');
+    renderAdminRooms();
+    toast('Admin paneline giriş yapıldı');
+  }else{
+    $('#admin-err').textContent='Şifre hatalı.';
+  }
+});
+function renderAdminRooms(){
+  const list=getRooms().map(r=>({...r,active:!!room&&r.code===room,users:room===r.code?(1+[...peers.values()].filter(p=>p.hello).length):(r.users||0)}));
+  const activeRooms=list.filter(r=>r.active);
+  const totalUsers=activeRooms.reduce((a,b)=>a+(b.users||0),0);
+  $('#adm-total').textContent=list.length;
+  $('#adm-active').textContent=activeRooms.length;
+  $('#adm-users').textContent=totalUsers;
+
+  if(!list.length){
+    $('#adm-tbody').innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:18px">Henüz oluşturulmuş oda kaydı yok.</td></tr>';
+    return;
+  }
+  $('#adm-tbody').innerHTML=list.map(r=>`
+    <tr>
+      <td><b>${esc(r.code)}</b></td>
+      <td>${esc(r.owner||'-')}</td>
+      <td>${r.users}</td>
+      <td><span class="${r.active?'badge-live':'badge-idle'}">${r.active?'Aktif':'Kayıtlı'}</span></td>
+      <td>${esc(r.updatedAt||r.createdAt||'-')}</td>
+      <td>
+        <div class="row-acts">
+          <button type="button" class="btn-sm" data-act="copy" data-code="${esc(r.code)}">Link</button>
+          <button type="button" class="btn-sm" data-act="join" data-code="${esc(r.code)}">Geç</button>
+          <button type="button" class="btn-sm btn-danger" data-act="del" data-code="${esc(r.code)}">Sil</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+$('#adm-tbody').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const code=b.dataset.code,act=b.dataset.act;
+  if(act==='copy'){
+    const u=location.href.split('#')[0]+'#'+code;
+    navigator.clipboard&&navigator.clipboard.writeText(u).catch(()=>{});
+    toast(code+' davet linki kopyalandı');
+  }else if(act==='join'){
+    if(room===code){closeAdmin();toast('Zaten bu odadasın');return}
+    $('#rm').value=code;
+    closeAdmin();
+    stopShare();bye();raw&&raw.getTracks().forEach(t=>t.stop());
+    location.hash='#'+code;
+    location.reload();
+  }else if(act==='del'){
+    saveRooms(getRooms().filter(r=>r.code!==code));
+    toast(code+' kaydı silindi');
+  }
+});
+$('#adm-clear').onclick=()=>{
+  saveRooms([]);
+  toast('Tüm oda kayıtları temizlendi');
+};
 
 const copyLink=async()=>{
   const u=location.href.split('#')[0]+'#'+room;
