@@ -1,3 +1,6 @@
+Opta AI bot özelliği (CSS stilleri, sol rail ve etkinlik menüsü butonları, sağ üye listesindeki bot kartı, ses odasındaki AI kartı, ayarlar modalı `#aiset`, `@opta` sohbet tetikleyicileri, sesli okuma/TTS, konuşma tanıma/STT ve PeerJS `'think'`/`'bot'` senkronizasyonu) tamamen kaldırıldı.
+
+```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -29,7 +32,6 @@
   --red: #da373c;
   --red-hover: #a1282c;
   --yellow: #f0b232;
-  --sp: #1ed760;
   --border-subtle: #3f4147;
   --user-bar: #232428;
 }
@@ -137,16 +139,6 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .top-tools button { padding: 6px 10px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; background: var(--bg-secondary); }
 #mob-menu { display: none; }
 
-/* SPOTIFY ACTIVITY BAR */
-#music { background: #18231c; border-bottom: 1px solid #243b2c; padding: 10px 16px; display: grid; gap: 8px; flex: none; }
-#spf, .sprow { display: flex; gap: 8px; flex-wrap: wrap; }
-#spf input { flex: 1 1 220px; padding: 8px 12px; }
-#spf button { background: var(--sp); color: #04140a; font-weight: 600; padding: 0 14px; }
-.sprow button { flex: 1 1 auto; font-size: 13px; padding: 6px 12px; background: var(--bg-secondary); }
-#spWrap iframe { display: block; border-radius: 8px; }
-#music.mini #spf, #music.mini .sprow .x, #music.mini .note, #music.mini #spOpen { display: none; }
-#spOpen { color: var(--sp); font-size: 13px; text-decoration: none; font-weight: 500; }
-
 /* VIEWS CONTAINER */
 .view-area { flex: 1; display: flex; min-height: 0; position: relative; }
 
@@ -165,11 +157,6 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .tile.talk { border-color: var(--green-bright); box-shadow: inset 0 0 20px #23a55a22; }
 .av { width: 72px; height: 72px; border-radius: 50%; background: var(--c, var(--brand)); color: #111; display: grid; place-items: center; font-weight: 700; font-size: 26px; }
 .staged .av { width: 46px; height: 46px; font-size: 17px; }
-.bot { cursor: pointer; background: #1c2421; }
-.bot:hover { background: #222d29; }
-.bot .av { background: #11291e; color: var(--green-bright); border: 2px solid var(--green-bright); }
-.bot.think { border-color: var(--green-bright); animation: pulse 1.2s ease-in-out infinite; }
-@keyframes pulse { 50% { box-shadow: 0 0 0 4px #23a55a33; } }
 .tile-foot { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none; }
 .nm-tag { background: #111214cc; color: #fff; font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bd { display: flex; gap: 4px; }
@@ -197,13 +184,10 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 #msgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .d-msg { display: flex; gap: 14px; padding: 4px 8px; border-radius: 6px; }
 .d-msg:hover { background: #2e3035; }
-.d-msg.ai { background: #23a55a14; border-left: 3px solid var(--green-bright); }
 .d-av { width: 40px; height: 40px; border-radius: 50%; background: var(--c, var(--brand)); color: #111; font-weight: 700; font-size: 15px; display: grid; place-items: center; flex: none; margin-top: 2px; }
-.d-msg.ai .d-av { background: #11291e; color: var(--green-bright); border: 1px solid var(--green-bright); }
 .d-body { flex: 1; min-width: 0; }
 .d-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
 .d-head b { font-size: 15px; font-weight: 600; }
-.d-bot-tag { background: var(--brand); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; text-transform: uppercase; vertical-align: middle; }
 .d-time { font-size: 12px; color: var(--text-muted); }
 .d-text { color: var(--text-normal); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
 .sys { color: var(--text-muted); font-size: 13px; display: flex; align-items: center; gap: 8px; padding: 4px 12px; }
@@ -213,10 +197,6 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .chat-box input { background: transparent; border: 0; padding: 10px 4px; flex: 1; }
 .chat-box input:focus-visible { outline: none; }
 .chat-box button { padding: 6px 12px; font-size: 13px; font-weight: 600; }
-#ask { background: #23a55a26; color: var(--green-bright); }
-#ask:hover { background: #23a55a40; }
-#vq { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border-radius: 50%; }
-#vq.on { background: var(--red); color: #fff; }
 
 /* 4. RIGHT MEMBER LIST */
 .members { width: 240px; background: var(--bg-secondary); border-left: 1px solid #1f2023; padding: 16px 8px; overflow-y: auto; flex: none; display: flex; flex-direction: column; gap: 16px; }
@@ -252,9 +232,6 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
 #wres em { font-style: normal; color: var(--green-bright); font-weight: 700; }
 .wbtn { display: flex; gap: 8px; margin-top: 12px; }
 .wbtn button { flex: 1; padding: 10px; font-weight: 600; }
-.form { display: grid; gap: 12px; text-align: start; }
-.form label { display: grid; gap: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--header-secondary); }
-.form a { color: var(--text-link); }
 #tap { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 25; padding: 10px 18px; }
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--bg-floating); color: #fff; padding: 10px 16px; border-radius: 6px; z-index: 40; font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .2s; box-shadow: 0 4px 16px #0009; }
 #toast.show { opacity: 1; }
@@ -294,10 +271,8 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
     <button class="rail-item active" id="rail-srv" title="Aktif Oda">O</button>
     <div class="rail-sep"></div>
     <button class="rail-item green" id="rail-invite" title="Davet Linkini Kopyala"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button class="rail-item" id="rail-music" title="Spotify Birlikte Dinle"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 10.5c2.5-.8 5.5-.6 8 .5M8.5 13.5c2-.6 4.5-.5 6.5.4M9 16.2c1.5-.4 3.5-.3 5 .3"/></svg></button>
     <button class="rail-item" id="rail-wheel" title="Doğruluk mu Cesaret mi Çarkı"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></button>
     <div class="rail-spacer"></div>
-    <button class="rail-item" id="rail-ai" title="Opta AI Ayarları"><svg class="i" viewBox="0 0 24 24"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></svg></button>
   </nav>
 
   <!-- 2. CHANNEL SIDEBAR -->
@@ -328,17 +303,9 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
 
       <div>
         <div class="cat-title"><span>Etkinlikler</span></div>
-        <button class="ch-btn" id="side-music">
-          <svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          <span>Spotify Dinle</span>
-        </button>
         <button class="ch-btn" id="side-wheel">
           <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
           <span>Çark Çevir</span>
-        </button>
-        <button class="ch-btn" id="side-ai">
-          <svg class="i" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M3 12h3M18 12h3"/></svg>
-          <span>Opta AI Bot</span>
         </button>
       </div>
     </div>
@@ -370,7 +337,7 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
       <div class="dock-btns">
         <button class="dock-btn" id="bmic" aria-pressed="false" title="Sustur (M)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="sl" d="M3 3l18 18"/></svg></button>
         <button class="dock-btn" id="bdeaf" aria-pressed="false" title="Sağırlaştır"><svg class="i" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/><path class="sl" d="M3 3l18 18"/></svg></button>
-        <button class="dock-btn" id="bset" title="Ses ve AI Ayarları"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+        <button class="dock-btn" id="bset" title="Ses Ayarları"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
     </div>
   </aside>
@@ -383,24 +350,11 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
         <svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
         <span>Genel Ses</span>
       </div>
-      <div class="ch-topic" id="top-topic">Sesli sohbet, ekran paylaşımı ve Opta AI</div>
+      <div class="ch-topic" id="top-topic">Sesli sohbet, ekran paylaşımı ve etkinlikler</div>
       <div class="top-tools">
         <button id="copy"><svg class="i" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Davet Et</button>
       </div>
     </header>
-
-    <!-- SPOTIFY PANEL -->
-    <section id="music" class="hide" aria-label="Spotify">
-      <form id="spf"><input id="spi" placeholder="Spotify şarkı, albüm veya çalma listesi linki yapıştır..." autocomplete="off"><button>Herkese Çal</button></form>
-      <div id="spWrap"><div id="spEl"></div></div>
-      <div class="sprow">
-        <button id="spSync" class="x">Herkesi Bana Eşitle</button>
-        <button id="spPause" class="x">Herkes İçin Durdur</button>
-        <button id="spMini">Küçült</button>
-      </div>
-      <a id="spOpen" class="hide" href="#" target="_blank" rel="noopener">Spotify uygulamasında aç (ses seviyesini oradan kontrol edebilirsin)</a>
-      <p class="note">Herkes kendi Spotify hesabından dinler. Tarayıcı oturumu açık olmayanlar 30 sn önizleme duyar.</p>
-    </section>
 
     <div class="view-area">
       <!-- VOICE STAGE & TILES -->
@@ -427,9 +381,7 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
         <div id="msgs" aria-live="polite"></div>
         <form id="cf">
           <div class="chat-box">
-            <input id="ci" placeholder="#genel-sohbet kanalına mesaj gönder (@opta ile AI'a sor)" maxlength="500" autocomplete="off">
-            <button type="button" id="vq" class="hide" title="Sesle Sor"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-            <button type="button" id="ask">@opta'ya Sor</button>
+            <input id="ci" placeholder="#genel-sohbet kanalına mesaj gönder..." maxlength="500" autocomplete="off">
             <button class="btn-brand">Gönder</button>
           </div>
         </form>
@@ -472,28 +424,6 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
   </div>
 </div>
 
-<div id="aiset" class="modal hide" role="dialog" aria-label="Opta AI Ayarları">
-  <div class="wbox">
-    <h2>Opta AI Bot Ayarları</h2>
-    <p>Sohbette <b>@opta</b> yazarak yapay zekayı çağır; yanıtı herkes görür ve sesli duyar.</p>
-    <form class="form" id="aif">
-      <label>Anthropic API Anahtarı
-        <input id="aik" type="password" autocomplete="off" placeholder="sk-ant-…" spellcheck="false">
-      </label>
-      <p class="note">Anahtar yalnızca bu tarayıcıda (localStorage) saklanır. <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anthropic Console</a></p>
-      <label>Model Seçimi
-        <select id="aim"><option value="claude-haiku-5-5">Claude Haiku 5.5 (Hızlı)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (Gelişmiş)</option></select>
-      </label>
-      <label class="chk"><input type="checkbox" id="ait" checked><span>Yanıtları Sesli Oku (TTS)<small>Okuma sırasında yankıyı önlemek için mikrofon kısılır</small></span></label>
-      <div class="wbtn">
-        <button class="btn-brand" type="submit">Kaydet</button>
-        <button class="btn-danger" type="button" id="aiclear">Anahtarı Sil</button>
-        <button type="button" id="aiclose">Kapat</button>
-      </div>
-    </form>
-  </div>
-</div>
-
 <button id="tap" class="btn-brand hide">Sesi Etkinleştirmek İçin Dokun</button>
 <div id="toast" role="status"></div>
 
@@ -503,13 +433,12 @@ input[type=range] { padding: 0; height: 24px; border: 0; background: transparent
 const $=s=>document.querySelector(s);
 const PFX='opta-v1-';
 const COLORS=['#5865f2','#3ba55c','#faa61a','#eb459e','#00a8fc','#ed4245'];
-const BOTC='#23a55a';
 const REACTS=['😂','🔥','👏','❤️','😮','🎉','💀','🤡'];
 const FXN={normal:'Normal',robot:'Robot',uzayli:'Uzaylı',telsiz:'Telsiz',magara:'Mağara'};
 const TRUTH=['Telefonunda en son neyi arattın?','Bu odadaki en komik kişi kim?','Gizlice sevdiğin utanç verici şarkı hangisi?','Hiç birine yanlış isimle seslendin mi? Anlat.','Hayalindeki süper güç ne olurdu?','Bu gruptan biriyle ıssız adaya düşsen kimi seçerdin?','Yediğin en kötü yemek neydi?','Çocukken inandığın en saçma şey neydi?','Şu an tarayıcında hangi sekmeler açık?','En son kime mesaj attın ve ne yazdın?'];
-const DARE=['Bir sonraki tura kadar robot filtresiyle konuş.','En sevdiğin şarkının nakaratını mırıldan.','30 saniye boyunca sadece kafiyeli konuş.','Bir hayvan taklidi yap, diğerleri bilsin.','Sonraki mesajını TAMAMEN BÜYÜK HARFLE yaz.','Odadaki birine abartılı bir iltifat et.','10 saniye boyunca maç spikeri gibi anlatım yap.','Bir şarkıyı sadece "la la" ile söyle, diğerleri bilsin.','Bir sonraki tura kadar her cümleye "kanka" diye başla.','Opta AI\'a komik bir soru sor.'];
+const DARE=['Bir sonraki tura kadar robot filtresiyle konuş.','En sevdiğin şarkının nakaratını mırıldan.','30 saniye boyunca sadece kafiyeli konuş.','Bir hayvan taklidi yap, diğerleri bilsin.','Sonraki mesajını TAMAMEN BÜYÜK HARFLE yaz.','Odadaki birine abartılı bir iltifat et.','10 saniye boyunca maç spikeri gibi anlatım yap.','Bir şarkıyı sadece "la la" ile söyle, diğerleri bilsin.','Bir sonraki tura kadar her cümleye "kanka" diye başla.','Odadaki birinin sesini taklit et.'];
 
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
 const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const initials=n=>(n||'?').trim().split(/\s+/).slice(0,2).map(w=>[...w][0]||'').join('').toLocaleUpperCase('tr')||'?';
 const rnd=n=>Math.floor(Math.random()*n);
@@ -518,15 +447,11 @@ const clean=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ğ/g,'g').r
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 const me={id:null,name:'',color:'#5865f2',muted:false,deaf:false,fx:'normal',sharing:false,el:null};
-const bot={name:'Opta AI',color:BOTC,el:null,thinking:new Set()};
 const peers=new Map();
 let peer=null,lobby=null,room='',raw=null,ctx=null,inG=null,bus=null,monG=null,dest=null,out=null,meAn=null,fxNodes=[],unread=0,spinning=false,rot=0,tries=0;
-let srcN=null,hp=null,lp=null,gate=null,gateAn=null,duck=null,cleanOn=true;
+let srcN=null,hp=null,lp=null,gate=null,gateAn=null,cleanOn=true;
 let myScreen=null;const scrCalls=new Map();let stageOwner=null;
-let ai=Object.assign({key:'',model:'claude-haiku-5-5',tts:true},store.get('opta-ai',{}));
-const hist=[];
 let volM=store.get('opta-vm',1);const volP=store.get('opta-vp',{});let volTarget=null;
-let aiAbort=null;
 let activeTab='voice';
 
 $('#nm').value=store.get('opta-name','');
@@ -535,6 +460,7 @@ $('#rm').value=clean(decodeURIComponent(location.hash.slice(1)))||('oda-'+(1000+
 const err=t=>$('#jerr').textContent=t;
 const status=t=>$('#rstat').textContent=t;
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),3000)}
+function float(el,e){if(!el)return;const d=document.createElement('div');d.className='fl';d.textContent=e;el.appendChild(d);setTimeout(()=>d.remove(),1650)}
 
 /* ---------- NAVIGATION (DISCORD CHANNELS) ---------- */
 function switchTab(tab){
@@ -549,7 +475,7 @@ function switchTab(tab){
     $('#top-topic').textContent='Sesli sohbet, ekran paylaşımı ve etkinlikler';
   }else{
     $('#top-title').innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg><span>genel-sohbet</span>';
-    $('#top-topic').textContent='Metin kanalı — @opta yazarak yapay zekaya soru sorabilirsin';
+    $('#top-topic').textContent='Odadaki arkadaşlarınla yazılı sohbet';
     unread=0;$('#unr').classList.add('hide');
     $('#ci').focus();
   }
@@ -586,7 +512,7 @@ $('#fxg').innerHTML=Object.entries(FXN).map(([k,v])=>`<button data-fx="${k}" ari
 
 function setClean(on){
   cleanOn=on;try{srcN.disconnect()}catch(e){}
-  if(on)srcN.connect(hp);else{srcN.connect(duck);gate.gain.cancelScheduledValues(0);gate.gain.value=1}
+  if(on)srcN.connect(hp);else{srcN.connect(inG);gate.gain.cancelScheduledValues(0);gate.gain.value=1}
   const t=raw.getAudioTracks()[0];
   if(t&&t.applyConstraints)t.applyConstraints({echoCancellation:true,autoGainControl:true,noiseSuppression:on}).catch(()=>{});
   $('#clean').checked=on;store.set('opta-clean',on);
@@ -618,8 +544,8 @@ $('#jf').addEventListener('submit',async e=>{
   hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=85;
   lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;
   gate=ctx.createGain();gateAn=ctx.createAnalyser();gateAn.fftSize=1024;
-  duck=ctx.createGain();inG=ctx.createGain();
-  hp.connect(lp);lp.connect(gate);lp.connect(gateAn);gate.connect(duck);duck.connect(inG);
+  inG=ctx.createGain();
+  hp.connect(lp);lp.connect(gate);lp.connect(gateAn);gate.connect(inG);
   meAn=ctx.createAnalyser();meAn.fftSize=512;
   dest=ctx.createMediaStreamDestination();out=dest.stream;
   bus=ctx.createGain();bus.connect(dest);monG=ctx.createGain();monG.gain.value=0;bus.connect(monG);monG.connect(ctx.destination);
@@ -630,7 +556,7 @@ $('#jf').addEventListener('submit',async e=>{
   $('#me-nm').textContent=nm;
   $('#me-av').textContent=initials(nm);
   $('#me-av').style.setProperty('--c',me.color);
-  botTile();tile(me,true);renderLists();start();
+  tile(me,true);renderLists();start();
   blip(520,.08);setTimeout(()=>blip(780,.1),70);
   sys('Sunucuya bağlandın. Davet linkini kopyalayıp arkadaşlarını çağırabilirsin.');
 });
@@ -728,7 +654,7 @@ function drop(id){
   const sc=scrCalls.get(id);if(sc){try{sc.close()}catch(e){}scrCalls.delete(id)}
   if(p.audio){p.audio.pause();p.audio.srcObject=null}
   if(p.gain){try{p.gain.disconnect()}catch(e){}}
-  hideStage(id);bot.thinking.delete(id);botTile();
+  hideStage(id);
   p.el&&p.el.remove();
   if(p.hello){sys(p.name+' odadan ayrıldı');blip(330,.12)}
   renderLists();
@@ -746,7 +672,6 @@ function onData(p,d){
       if(!p.hello){
         p.hello=true;sys(p.name+' sunucuya katıldı');blip(660,.09);blip(990,.11);
         if(myScreen&&!scrCalls.has(p.id))shareTo(p.id);
-        if(spOwner===me.id&&spUri&&p.conn&&p.conn.open)p.conn.send({t:'sp',uri:spUri,pos:spPos,play:!spPaused,ts:Date.now()});
       }
       applyVol(p);
       tile(p);renderLists();break;
@@ -754,15 +679,6 @@ function onData(p,d){
     case 'chat':{const x=String(d.x||'').slice(0,500);addMsg(p.name,p.color,x);break}
     case 'react':if(REACTS.includes(d.e)){float(p.el,d.e);blip(1200,.05,'sine',.05)}break;
     case 'spin':runSpin(d,p.name);break;
-    case 'think':if(d.on)bot.thinking.add(p.id);else bot.thinking.delete(p.id);botTile();break;
-    case 'bot':{const a=String(d.a||'').slice(0,4000);if(a){addMsg(bot.name,BOTC,a,false,true);speak(a)}break}
-    case 'sp':{
-      const u=spParse(String(d.uri||''));if(!u)break;
-      spOwner=p.id;if(u!==spUri)sys(p.name+' Spotify başlattı');
-      const drift=d.play&&d.ts?Math.max(0,Date.now()-Number(d.ts)):0;
-      spApply(u,Math.max(0,(+d.pos||0)+drift),!!d.play);
-      break;
-    }
   }
 }
 
@@ -789,18 +705,6 @@ function tile(p,self){
   p.el.querySelector('.bd').innerHTML=b.map(x=>`<span class="${x[0]}">${esc(x[1])}</span>`).join('');
 }
 
-function botTile(){
-  if(!bot.el){
-    bot.el=document.createElement('div');bot.el.className='tile bot';bot.el.tabIndex=0;bot.el.setAttribute('role','button');
-    bot.el.innerHTML='<div class="av">AI</div><div class="tile-foot"><span class="nm-tag">Opta AI</span><div class="bd"></div></div>';
-    $('#tiles').prepend(bot.el);
-    const go=()=>{switchTab('text');const i=$('#ci');if(!/^@opta\b/i.test(i.value))i.value='@opta '+i.value;i.focus()};
-    bot.el.onclick=go;bot.el.onkeydown=e=>{if(e.key==='Enter')go()};
-  }
-  const th=bot.thinking.size>0;bot.el.classList.toggle('think',th);
-  bot.el.querySelector('.bd').innerHTML=`<span class="s">${th?'Yazıyor…':'BOT'}</span>`;
-}
-
 function renderLists(){
   const all=[me,...[...peers.values()].filter(p=>p.hello)];
   $('#rcount').textContent=all.length;
@@ -819,11 +723,7 @@ function renderLists(){
   }).join('');
 
   // Right Member List
-  const botRow=`<div class="mem-row" id="mem-bot">
-    <div class="mem-av" style="--c:${BOTC};color:#fff">AI</div>
-    <div class="mem-info"><b>Opta AI <span class="d-bot-tag">BOT</span></b><small>@opta ile sohbet et</small></div>
-  </div>`;
-  $('#mem-list').innerHTML=botRow+all.map(u=>{
+  $('#mem-list').innerHTML=all.map(u=>{
     const self=u===me;
     const sub=u.sharing?'Ekran paylaşıyor':(u.fx!=='normal'?FXN[u.fx]+' efekti':'Genel Ses kanalında');
     return `<div class="mem-row" data-uid="${self?'me':esc(u.id)}">
@@ -838,7 +738,6 @@ $('#vc-list').addEventListener('click',e=>{
   const id=r.dataset.uid;if(id!=='me'&&peers.has(id))openVol(peers.get(id));
 });
 $('#mem-list').addEventListener('click',e=>{
-  if(e.target.closest('#mem-bot')){switchTab('text');$('#ci').value='@opta ';$('#ci').focus();return}
   const r=e.target.closest('.mem-row');if(!r)return;
   const id=r.dataset.uid;if(id!=='me'&&peers.has(id))openVol(peers.get(id));
 });
@@ -862,91 +761,25 @@ setInterval(()=>{
 
 /* ---------- DISCORD CHAT ---------- */
 function push(d){const m=$('#msgs');const near=m.scrollHeight-m.scrollTop-m.clientHeight<140;m.appendChild(d);if(near)m.scrollTop=m.scrollHeight}
-function addMsg(n,c,x,self,isBot){
-  const d=document.createElement('div');d.className='d-msg'+(isBot?' ai':'');
-  const col=isBot?BOTC:(COLORS.includes(c)?c:'#5865f2');
-  d.innerHTML=`<div class="d-av" style="--c:${col}">${isBot?'AI':esc(initials(n))}</div>
+function addMsg(n,c,x,self){
+  const d=document.createElement('div');d.className='d-msg';
+  const col=COLORS.includes(c)?c:'#5865f2';
+  d.innerHTML=`<div class="d-av" style="--c:${col}">${esc(initials(n))}</div>
     <div class="d-body">
-      <div class="d-head"><b style="color:${col}">${esc(n)}</b>${isBot?'<span class="d-bot-tag">BOT</span>':''}<span class="d-time">${nowTime()}</span></div>
+      <div class="d-head"><b style="color:${col}">${esc(n)}</b><span class="d-time">${nowTime()}</span></div>
       <div class="d-text"></div>
     </div>`;
   d.querySelector('.d-text').textContent=x;
   push(d);
-  hist.push((isBot?'Opta AI':n)+': '+x);if(hist.length>24)hist.shift();
   if(!self&&activeTab!=='text'){unread++;$('#unr').textContent=unread;$('#unr').classList.remove('hide');blip(740,.06)}
 }
 function sys(x){const d=document.createElement('div');d.className='sys';d.textContent=x;push(d)}
-function send(forceAI,text){
-  let x=(text!=null?text:$('#ci').value).trim().slice(0,500);if(!x)return;
-  if(forceAI&&!/^@opta\b/i.test(x))x='@opta '+x;
-  if(text==null)$('#ci').value='';
+function send(){
+  const x=$('#ci').value.trim().slice(0,500);if(!x)return;
+  $('#ci').value='';
   addMsg(me.name,me.color,x,true);bc({t:'chat',x});
-  const m=x.match(/^@opta\b[\s,:]*([\s\S]*)/i);
-  if(m)askAI(m[1].trim()||'Merhaba!');
 }
-$('#cf').addEventListener('submit',e=>{e.preventDefault();send(false)});
-$('#ask').onclick=()=>{if(!$('#ci').value.trim()){$('#ci').value='@opta ';$('#ci').focus();return}send(true)};
-
-/* ---------- OPTA AI ---------- */
-const SYS='Sen Opta adlı sesli sohbet sunucusunun yapay zeka asistanısın. Arkadaşlar sesli sohbet ederken sana yazıyor. Kısa, samimi ve net cevap ver (2-4 cümle), çünkü cevabın sesli okunacak. Markdown başlığı veya tablo kullanma; düz metin yaz.';
-async function askAI(q){
-  if(!ai.key){sys('Opta AI için önce Anthropic API anahtarını gir.');openAI();return}
-  if(aiAbort)aiAbort.abort();
-  aiAbort=new AbortController();
-  bot.thinking.add('me');botTile();bc({t:'think',on:true});
-  try{
-    const r=await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      signal:aiAbort.signal,
-      headers:{'content-type':'application/json','x-api-key':ai.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:ai.model,max_tokens:700,system:SYS,messages:[{role:'user',content:`Odadakiler: ${[me.name,...[...peers.values()].filter(p=>p.hello).map(p=>p.name)].join(', ')}\nSon sohbet:\n${hist.slice(-16).join('\n')}\n\n${me.name} soruyor: ${q}`}]})
-    });
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok)throw new Error(r.status===401?'API anahtarı geçersiz.':(j.error&&j.error.message)||('Hata '+r.status));
-    const a=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim().slice(0,4000)||'…';
-    addMsg(bot.name,BOTC,a,true,true);bc({t:'bot',a});speak(a);
-  }catch(e){
-    if(e.name!=='AbortError')sys('Opta AI hatası: '+(e.message||'bağlantı sorunu'));
-  }finally{
-    bot.thinking.delete('me');botTile();bc({t:'think',on:false});
-  }
-}
-function detectLang(text){
-  if(/[ğüşöçıİĞÜŞÖÇ]/.test(text))return 'tr-TR';
-  if(/\b(the|and|is|are|you|what|how|for|with|this|that)\b/i.test(text))return 'en-US';
-  return 'tr-TR';
-}
-function speak(a){
-  if(!ai.tts||!window.speechSynthesis)return;
-  try{
-    speechSynthesis.cancel();
-    const lang=detectLang(a);
-    const u=new SpeechSynthesisUtterance(a.slice(0,900));u.lang=lang;u.rate=1.05;
-    const prefix=lang.slice(0,2);
-    const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(prefix));if(v)u.voice=v;
-    const end=()=>{duck&&duck.gain.setTargetAtTime(1,ctx.currentTime,.05);bot.el&&bot.el.classList.remove('talk')};
-    u.onstart=()=>{duck&&duck.gain.setTargetAtTime(0,ctx.currentTime,.02);bot.el&&bot.el.classList.add('talk')};
-    u.onend=end;u.onerror=end;speechSynthesis.speak(u);
-  }catch(e){}
-}
-function openAI(){$('#aik').value=ai.key;$('#aim').value=ai.model;$('#ait').checked=ai.tts;$('#aiset').classList.remove('hide')}
-$('#aif').addEventListener('submit',e=>{e.preventDefault();ai={key:$('#aik').value.trim(),model:$('#aim').value,tts:$('#ait').checked};store.set('opta-ai',ai);$('#aiset').classList.add('hide');toast(ai.key?'Opta AI kaydedildi':'Ayarlar güncellendi')});
-$('#aiclear').onclick=()=>{ai.key='';$('#aik').value='';store.set('opta-ai',ai);toast('API anahtarı silindi')};
-$('#aiclose').onclick=()=>$('#aiset').classList.add('hide');
-
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){
-  $('#vq').classList.remove('hide');let rec=null;
-  $('#vq').onclick=()=>{
-    if(rec){rec.stop();return}
-    rec=new SR();rec.lang='tr-TR';rec.interimResults=false;rec.maxAlternatives=1;
-    $('#vq').classList.add('on');toast('Dinliyorum…');
-    rec.onresult=e=>{const t=e.results[0][0].transcript;if(t)send(true,t)};
-    rec.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')toast('Ses anlaşılamadı')};
-    rec.onend=()=>{rec=null;$('#vq').classList.remove('on')};
-    try{rec.start()}catch(e){rec=null;$('#vq').classList.remove('on')}
-  };
-}
+$('#cf').addEventListener('submit',e=>{e.preventDefault();send()});
 
 /* ---------- SCREEN SHARE ---------- */
 function showStage(id,stream,name,self){
@@ -986,50 +819,6 @@ function stopShare(){
 $('#bscr').onclick=$('#pscr').onclick=()=>me.sharing?stopShare():startShare();
 $('#sfull').onclick=()=>{const v=$('#sv'),s=$('#stage');try{(s.requestFullscreen?s.requestFullscreen():v.webkitEnterFullscreen())}catch(e){}};
 
-/* ---------- SPOTIFY ---------- */
-let spCtl=null,spUri='',spPos=0,spPaused=true,spOwner=null,spReady=null;
-function spParse(s){
-  s=s.trim();let m=s.match(/^spotify:(track|album|playlist|episode|show|artist):([A-Za-z0-9]{10,40})$/);
-  if(m)return`spotify:${m[1]}:${m[2]}`;
-  m=s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]{10,40})/);
-  return m?`spotify:${m[1]}:${m[2]}`:null;
-}
-function spInit(uri){
-  if(spReady)return spReady;
-  spReady=new Promise((res,rej)=>{
-    window.onSpotifyIframeApiReady=api=>api.createController($('#spEl'),{uri,width:'100%',height:80},c=>{
-      spCtl=c;c.addListener('playback_update',e=>{const d=e.data||{};spPos=d.position||0;spPaused=!!d.isPaused;$('#spPause').textContent=spPaused?'Herkes İçin Devam':'Herkes İçin Durdur'});res(c);
-    });
-    const s=document.createElement('script');s.src='https://open.spotify.com/embed/iframe-api/v1';s.async=true;
-    s.onerror=()=>{spReady=null;rej(new Error('yüklenemedi'))};document.body.appendChild(s);
-  });
-  return spReady;
-}
-async function spApply(uri,pos,play){
-  $('#music').classList.remove('hide');
-  const fresh=!spCtl;
-  try{
-    const c=await spInit(uri);
-    const changed=!fresh&&spUri!==uri;if(changed)c.loadUri(uri);spUri=uri;
-    const pr=uri.split(':');$('#spOpen').href='https://open.spotify.com/'+pr[1]+'/'+pr[2];$('#spOpen').classList.remove('hide');
-    setTimeout(()=>{try{
-      if(play){if(fresh||changed)c.play();else c.resume();if(pos>1500)setTimeout(()=>c.seek(pos/1000),700)}
-      else{c.pause();if(pos>1500)c.seek(pos/1000)}
-    }catch(e){}},fresh?1500:900);
-    if(play)setTimeout(()=>{if(spPaused&&spUri===uri)toast('Oynatma başlamadıysa oynatıcıya tıkla')},4500);
-  }catch(e){toast('Spotify yüklenemedi')}
-}
-$('#spf').addEventListener('submit',e=>{
-  e.preventDefault();const u=spParse($('#spi').value);
-  if(!u){toast('Geçerli bir Spotify bağlantısı yapıştır');return}
-  $('#spi').value='';spOwner=me.id;spApply(u,0,true);bc({t:'sp',uri:u,pos:0,play:true,ts:Date.now()});sys('Spotify dinleme oturumu başlattın');
-});
-$('#spSync').onclick=()=>{if(!spUri){toast('Önce bir parça aç');return}spOwner=me.id;bc({t:'sp',uri:spUri,pos:spPos,play:!spPaused,ts:Date.now()});toast('Herkes senin dakikana eşitlendi')};
-$('#spPause').onclick=()=>{if(!spUri)return;const play=spPaused;spOwner=me.id;spApply(spUri,spPos,play);bc({t:'sp',uri:spUri,pos:spPos,play,ts:Date.now()})};
-$('#spOpen').addEventListener('click',()=>{try{spCtl&&spCtl.pause()}catch(e){}toast('Tarayıcı oynatıcısı duraklatıldı')});
-$('#spMini').onclick=()=>{const m=$('#music').classList.toggle('mini');$('#spMini').textContent=m?'Büyüt':'Küçült'};
-function toggleMusic(){const m=$('#music');if(m.classList.contains('hide')||m.classList.contains('mini')){m.classList.remove('hide','mini');$('#spMini').textContent='Küçült';$('#spi').focus()}else if(!spUri)m.classList.add('hide');else{m.classList.add('mini');$('#spMini').textContent='Büyüt'}}
-
 /* ---------- CONTROLS ---------- */
 $('#reacts').innerHTML=REACTS.map(e=>`<button data-e="${e}" aria-label="Tepki ${e}">${e}</button>`).join('');
 $('#reacts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;float(me.el,b.dataset.e);bc({t:'react',e:b.dataset.e})});
@@ -1064,7 +853,7 @@ $('#bdeaf').onclick=()=>{setDeaf(!me.deaf);blip(me.deaf?280:580,.07)};
 
 document.addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='m'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&raw)$('#bmic').click();
-  if(e.key==='Escape'){$('#volpop').classList.add('hide');$('#fxpop').classList.add('hide');$('#aiset').classList.add('hide');if(!spinning)$('#wheel').classList.add('hide')}
+  if(e.key==='Escape'){$('#volpop').classList.add('hide');$('#fxpop').classList.add('hide');if(!spinning)$('#wheel').classList.add('hide')}
 });
 
 $('#bfx').onclick=$('#pfx').onclick=$('#bset').onclick=$('#me-dock').onclick=()=>$('#fxpop').classList.remove('hide');
@@ -1083,9 +872,7 @@ function openVol(p){volTarget=p;$('#fxpop').classList.add('hide');$('#vpn').text
 $('#volclose').onclick=()=>$('#volpop').classList.add('hide');
 $('#vp').oninput=e=>{if(!volTarget)return;volP[volTarget.name]=e.target.value/100;$('#vpo').textContent=e.target.value+'%';store.set('opta-vp',volP);applyVol(volTarget)};
 
-$('#rail-music').onclick=$('#side-music').onclick=toggleMusic;
 $('#rail-wheel').onclick=$('#side-wheel').onclick=openWheel;
-$('#rail-ai').onclick=$('#side-ai').onclick=openAI;
 
 const copyLink=async()=>{
   const u=location.href.split('#')[0]+'#'+room;
@@ -1145,8 +932,9 @@ function runSpin(d,by){
     }
   })(performance.now());
 }
-if(window.speechSynthesis)try{speechSynthesis.getVoices()}catch(e){}
 }
 </script>
 </body>
 </html>
+
+```
