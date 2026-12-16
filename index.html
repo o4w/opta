@@ -253,7 +253,7 @@ const BOTC='#3ddc97';
 const REACTS=['😂','🔥','👏','❤️','😮','🎉','💀','🤡'];
 const FXN={normal:'Normal',robot:'Robot',uzayli:'Uzaylı',telsiz:'Telsiz',magara:'Mağara'};
 const TRUTH=['Telefonunda en son neyi arattın?','Bu odadaki en komik kişi kim?','Gizlice sevdiğin utanç verici şarkı hangisi?','Hiç birine yanlış isimle seslendin mi? Anlat.','Hayalindeki süper güç ne olurdu?','Bu gruptan biriyle ıssız adaya düşsen kimi seçerdin?','Yediğin en kötü yemek neydi?','Çocukken inandığın en saçma şey neydi?','Şu an tarayıcında hangi sekmeler açık?','En son kime mesaj attın ve ne yazdın?'];
-const DARE=['Bir sonraki tura kadar robot filtresiyle konuş.','En sevdiğin şarkının nakaratını mırıldan.','30 saniye boyunca sadece kafiyeli konuş.','Bir hayvan taklidi yap, diğerleri bilsin.','Sonraki mesajını TAMAMEN BÜYÜK HARFLE yaz.','Odadaki birine abartılı bir iltifat et.','10 saniye boyunca maç spikeri gibi anlatım yap.','Bir şarkıyı sadece "la la" ile söyle, diğerleri bilsin.','Bir sonraki tura kadar her cümleye "kanka" diye başla.','Opta AI\'a komik bir soru sor.'];
+const DARE=['Bir sonraki tura kadar robot filtresiyle konuş.','En sevdiğin şarkının nakaratını mırıldan.','30 saniye boyunca sadece kafiyeli konuş.','Bir hayvan taklidi yap, diğerleri bilsin.','Sonraki mesajını TAMAMEN BÜYÜK HARFLE yaz.','Odadaki birine abartılı bir iltifat et.','10 saniye boyunca maç spikeri gibi anlatım yap.','Bir şarkıyı sadece "la la" ile söyle, diğerleri bilsin.','Bir sonraki tura kadar her cümleye "kanka" diye başla.','Opta AI'a komik bir soru sor.'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const initials=n=>(n||'?').trim().split(/\s+/).slice(0,2).map(w=>[...w][0]||'').join('').toLocaleUpperCase('tr')||'?';
@@ -270,6 +270,7 @@ let myScreen=null;const scrCalls=new Map();let stageOwner=null;
 let ai=Object.assign({key:'',model:'claude-haiku-5-5',tts:true},store.get('opta-ai',{}));
 const hist=[];
 let volM=store.get('opta-vm',1);const volP=store.get('opta-vp',{});let volTarget=null;
+let aiAbort=null;
 
 $('#nm').value=store.get('opta-name','');
 $('#rm').value=clean(decodeURIComponent(location.hash.slice(1)))||('oda-'+(1000+rnd(9000)));
@@ -401,6 +402,12 @@ function getP(id){
 }
 function wire(c){
   const p=getP(c.peer);p.conn=c;
+  const pc=c.peerConnection;
+  if(pc){
+    pc.addEventListener('iceconnectionstatechange',()=>{
+      if(pc.iceConnectionState==='failed'||pc.iceConnectionState==='closed')drop(c.peer);
+    });
+  }
   c.on('open',()=>c.send({t:'hello',name:me.name,color:me.color,muted:me.muted,deaf:me.deaf,fx:me.fx,sharing:me.sharing}));
   c.on('data',d=>onData(p,d));
   c.on('close',()=>drop(c.peer));
@@ -413,8 +420,20 @@ function onCall(call){
   call.on('stream',s=>{
     if(p.stream===s)return;p.stream=s;
     if(!p.audio){p.audio=new Audio();p.audio.autoplay=true;p.audio.setAttribute('playsinline','')}
-    p.audio.srcObject=s;playEl(p.audio);
-    try{const an=ctx.createAnalyser();an.fftSize=512;const sn=ctx.createMediaStreamSource(s);sn.connect(an);p.an=an;p.boost=ctx.createGain();p.boost.gain.value=0;sn.connect(p.boost);p.boost.connect(ctx.destination)}catch(e){}
+    p.audio.srcObject=s;
+    p.audio.muted=true;
+    playEl(p.audio);
+    try{
+      const an=ctx.createAnalyser();an.fftSize=512;
+      const sn=ctx.createMediaStreamSource(s);
+      p.an=an;
+      p.gain=ctx.createGain();
+      sn.connect(an);
+      sn.connect(p.gain);
+      p.gain.connect(ctx.destination);
+    }catch(e){
+      p.audio.muted=false;
+    }
     applyVol(p);
   });
   call.on('close',()=>drop(call.peer));
@@ -424,6 +443,7 @@ function drop(id){
   try{p.conn&&p.conn.close()}catch(e){}try{p.call&&p.call.close()}catch(e){}try{p.scr&&p.scr.close()}catch(e){}
   const sc=scrCalls.get(id);if(sc){try{sc.close()}catch(e){}scrCalls.delete(id)}
   if(p.audio){p.audio.pause();p.audio.srcObject=null}
+  if(p.gain){try{p.gain.disconnect()}catch(e){}}
   hideStage(id);bot.thinking.delete(id);botTile();
   p.el&&p.el.remove();
   if(p.hello){sys(p.name+' ayrıldı');blip(330,.12)}
@@ -442,8 +462,9 @@ function onData(p,d){
       if(!p.hello){
         p.hello=true;sys(p.name+' katıldı');blip(660,.1);blip(990,.12);
         if(myScreen&&!scrCalls.has(p.id))shareTo(p.id);
-        if(spOwner===me.id&&spUri&&p.conn&&p.conn.open)p.conn.send({t:'sp',uri:spUri,pos:spPos,play:!spPaused});
+        if(spOwner===me.id&&spUri&&p.conn&&p.conn.open)p.conn.send({t:'sp',uri:spUri,pos:spPos,play:!spPaused,ts:Date.now()});
       }
+      applyVol(p);
       tile(p);break;
     case 'st':p.muted=!!d.muted;p.deaf=!!d.deaf;p.fx=FXN[d.fx]?d.fx:'normal';p.sharing=!!d.sharing;if(!p.sharing)hideStage(p.id);tile(p);break;
     case 'chat':{const x=String(d.x||'').slice(0,500);addMsg(p.name,p.color,x);break}
@@ -451,7 +472,13 @@ function onData(p,d){
     case 'spin':runSpin(d,p.name);break;
     case 'think':if(d.on)bot.thinking.add(p.id);else bot.thinking.delete(p.id);botTile();break;
     case 'bot':{const a=String(d.a||'').slice(0,4000);if(a){addMsg(bot.name,BOTC,a,false,true);speak(a)}break}
-    case 'sp':{const u=spParse(String(d.uri||''));if(!u)break;spOwner=p.id;if(u!==spUri)sys(p.name+' müzik açtı');spApply(u,Math.max(0,+d.pos||0),!!d.play);break}
+    case 'sp':{
+      const u=spParse(String(d.uri||''));if(!u)break;
+      spOwner=p.id;if(u!==spUri)sys(p.name+' müzik açtı');
+      const drift=d.play&&d.ts?Math.max(0,Date.now()-Number(d.ts)):0;
+      spApply(u,Math.max(0,(+d.pos||0)+drift),!!d.play);
+      break;
+    }
   }
 }
 
@@ -500,10 +527,10 @@ function addMsg(n,c,x,self,isBot){
 function sys(x){const d=document.createElement('div');d.className='sys';d.textContent=x;push(d)}
 function send(forceAI,text){
   let x=(text!=null?text:$('#ci').value).trim().slice(0,500);if(!x)return;
-  if(forceAI&&!/^@opta\b/i.test(x))x='@opta '+x;
+  if(forceAI&&!/^@opta/i.test(x))x='@opta '+x;
   if(text==null)$('#ci').value='';
   addMsg(me.name,me.color,x,true);bc({t:'chat',x});
-  const m=x.match(/^@opta\b[\s,:]*([\s\S]*)/i);
+  const m=x.match(/^@opta[\s,:]*([\s\S]*)/i);
   if(m)askAI(m[1].trim()||'Merhaba!');
 }
 $('#cf').addEventListener('submit',e=>{e.preventDefault();send(false)});
@@ -513,23 +540,45 @@ $('#ask').onclick=()=>{if(!$('#ci').value.trim()){$('#ci').value='@opta ';$('#ci
 const SYS='Sen Opta adlı sesli sohbet uygulamasının yapay zeka asistanısın. Bir grup arkadaş sesli konuşurken sana yazıyor. Her konuda yardımcı ol: bilgi, ödev mantığı, tavsiye, oyun, şaka, şarkı önerisi, hesap. Kullanıcı hangi dilde yazdıysa o dilde, samimi ve kısa cevap ver (çoğunlukla 2-5 cümle), çünkü cevabın sesli okunacak. Markdown, başlık, tablo veya emoji listesi kullanma; düz cümle yaz. Bilmediğin güncel olayları uydurma, emin olmadığını söyle.';
 async function askAI(q){
   if(!ai.key){sys('Opta AI için önce API anahtarını gir (Diğer > Opta AI ayarları).');openAI();return}
+  if(aiAbort)aiAbort.abort();
+  aiAbort=new AbortController();
   bot.thinking.add('me');botTile();bc({t:'think',on:true});
   try{
-    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':ai.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:ai.model,max_tokens:700,system:SYS,messages:[{role:'user',content:`Odadakiler: ${[me.name,...[...peers.values()].filter(p=>p.hello).map(p=>p.name)].join(', ')}\nSon sohbet:\n${hist.slice(-16).join('\n')}\n\n${me.name} soruyor: ${q}`}]})});
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      signal:aiAbort.signal,
+      headers:{'content-type':'application/json','x-api-key':ai.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:ai.model,max_tokens:700,system:SYS,messages:[{role:'user',content:`Odadakiler: ${[me.name,...[...peers.values()].filter(p=>p.hello).map(p=>p.name)].join(', ')}
+Son sohbet:
+${hist.slice(-16).join('
+')}
+
+${me.name} soruyor: ${q}`}]})
+    });
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(r.status===401?'API anahtarı geçersiz.':(j.error&&j.error.message)||('Hata '+r.status));
     const a=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim().slice(0,4000)||'…';
     addMsg(bot.name,BOTC,a,true,true);bc({t:'bot',a});speak(a);
-  }catch(e){sys('Opta cevap veremedi: '+(e.message||'bağlantı hatası'))}
-  finally{bot.thinking.delete('me');botTile();bc({t:'think',on:false})}
+  }catch(e){
+    if(e.name!=='AbortError')sys('Opta cevap veremedi: '+(e.message||'bağlantı hatası'));
+  }
+  finally{
+    bot.thinking.delete('me');botTile();bc({t:'think',on:false});
+  }
+}
+function detectLang(text){
+  if(/[ğüşöçıİĞÜŞÖÇ]/.test(text))return 'tr-TR';
+  if(/(the|and|is|are|you|what|how|for|with|this|that)/i.test(text))return 'en-US';
+  return 'tr-TR';
 }
 function speak(a){
   if(!ai.tts||!window.speechSynthesis)return;
   try{
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(a.slice(0,900));u.lang='tr-TR';u.rate=1.05;
-    const v=speechSynthesis.getVoices().find(v=>/^tr/i.test(v.lang));if(v)u.voice=v;
+    const lang=detectLang(a);
+    const u=new SpeechSynthesisUtterance(a.slice(0,900));u.lang=lang;u.rate=1.05;
+    const prefix=lang.slice(0,2);
+    const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(prefix));if(v)u.voice=v;
     const end=()=>{duck&&duck.gain.setTargetAtTime(1,ctx.currentTime,.05);bot.el&&bot.el.classList.remove('talk')};
     u.onstart=()=>{duck&&duck.gain.setTargetAtTime(0,ctx.currentTime,.02);bot.el&&bot.el.classList.add('talk')};
     u.onend=end;u.onerror=end;speechSynthesis.speak(u);
@@ -554,7 +603,9 @@ if(SR){
 
 /* ---------- ekran paylaşımı ---------- */
 function showStage(id,stream,name,self){
-  const v=$('#sv');v.srcObject=stream;v.muted=!!self||me.deaf;stageOwner=id;
+  const v=$('#sv');v.srcObject=stream;v.muted=!!self||me.deaf;
+  v.volume=Math.min(1,volM);
+  stageOwner=id;
   $('#slab').textContent=self?'Ekranını paylaşıyorsun':name+' ekranını paylaşıyor';
   $('#stage').classList.remove('hide');$('.main').classList.add('staged');playEl(v);
 }
@@ -565,7 +616,10 @@ function hideStage(id){
 function onScreenCall(call){
   const p=getP(call.peer);try{p.scr&&p.scr.close()}catch(e){}p.scr=call;
   call.answer();
-  call.on('stream',s=>{if(!me.sharing)showStage(p.id,s,p.name,false);else toast(p.name+' de ekran paylaşıyor')});
+  call.on('stream',s=>{
+    if(!me.sharing&&(!stageOwner||stageOwner===p.id))showStage(p.id,s,p.name,false);
+    else toast(p.name+' de ekran paylaşıyor');
+  });
   call.on('close',()=>{if(p.scr===call){p.scr=null;hideStage(p.id)}});
 }
 function shareTo(id){if(!myScreen)return;try{const c=peer.call(id,myScreen,{metadata:{kind:'screen'}});if(c)scrCalls.set(id,c)}catch(e){}}
@@ -622,10 +676,10 @@ async function spApply(uri,pos,play){
 $('#spf').addEventListener('submit',e=>{
   e.preventDefault();const u=spParse($('#spi').value);
   if(!u){toast('Geçerli bir Spotify linki yapıştır (Paylaş > Linki kopyala)');return}
-  $('#spi').value='';spOwner=me.id;spApply(u,0,true);bc({t:'sp',uri:u,pos:0,play:true});sys('Herkese müzik açtın');
+  $('#spi').value='';spOwner=me.id;spApply(u,0,true);bc({t:'sp',uri:u,pos:0,play:true,ts:Date.now()});sys('Herkese müzik açtın');
 });
-$('#spSync').onclick=()=>{if(!spUri){toast('Önce bir şarkı aç');return}spOwner=me.id;bc({t:'sp',uri:spUri,pos:spPos,play:!spPaused});toast('Herkes senin şarkına ve dakikana eşitlendi')};
-$('#spPause').onclick=()=>{if(!spUri)return;const play=spPaused;spOwner=me.id;spApply(spUri,spPos,play);bc({t:'sp',uri:spUri,pos:spPos,play})};
+$('#spSync').onclick=()=>{if(!spUri){toast('Önce bir şarkı aç');return}spOwner=me.id;bc({t:'sp',uri:spUri,pos:spPos,play:!spPaused,ts:Date.now()});toast('Herkes senin şarkına ve dakikana eşitlendi')};
+$('#spPause').onclick=()=>{if(!spUri)return;const play=spPaused;spOwner=me.id;spApply(spUri,spPos,play);bc({t:'sp',uri:spUri,pos:spPos,play,ts:Date.now()})};
 $('#spOpen').addEventListener('click',()=>{try{spCtl&&spCtl.pause()}catch(e){}toast('Buradaki oynatıcı durduruldu, müzik Spotify uygulamasında devam eder')});
 $('#spMini').onclick=()=>{const m=$('#music').classList.toggle('mini');$('#spMini').textContent=m?'Büyüt':'Küçült'};
 
@@ -634,7 +688,16 @@ $('#reacts').innerHTML=REACTS.map(e=>`<button data-e="${e}" aria-label="Tepki ${
 $('#reacts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;float(me.el,b.dataset.e);bc({t:'react',e:b.dataset.e})});
 function setMute(v){me.muted=v;raw.getAudioTracks().forEach(t=>t.enabled=!v);$('#bmic').classList.toggle('off',v);$('#bmic').setAttribute('aria-pressed',v);tile(me,true);sendSt()}
 function vol(p){return me.deaf?0:volM*(volP[p.name]!=null?volP[p.name]:1)}
-function applyVol(p){const v=vol(p);if(p.audio){p.audio.volume=Math.min(1,v);p.audio.muted=v===0}if(p.boost)p.boost.gain.value=Math.max(0,v-1)}
+function applyVol(p){
+  const v=vol(p);
+  if(p.gain&&ctx){
+    p.gain.gain.setTargetAtTime(v,ctx.currentTime,0.015);
+    if(p.audio)p.audio.muted=true;
+  }else if(p.audio){
+    p.audio.volume=Math.min(1,v);
+    p.audio.muted=v===0;
+  }
+}
 function setDeaf(v){me.deaf=v;for(const p of peers.values())applyVol(p);if(stageOwner&&stageOwner!=='me')$('#sv').muted=v;$('#bdeaf').classList.toggle('off',v);$('#bdeaf').setAttribute('aria-pressed',v);setMute(v)}
 $('#bmic').onclick=()=>{if(me.deaf)setDeaf(false);else setMute(!me.muted);blip(me.muted?400:700,.07)};
 $('#bdeaf').onclick=()=>{setDeaf(!me.deaf);blip(me.deaf?300:600,.07)};
@@ -655,7 +718,13 @@ $('#fxg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('#clean').onchange=e=>{setClean(e.target.checked);toast(e.target.checked?'Gürültü temizleme açık':'Gürültü temizleme kapalı')};
 $('#mon').onchange=e=>{monG.gain.value=e.target.checked?1:0};
 $('#vm').value=Math.round(volM*100);$('#vmo').textContent=$('#vm').value+'%';
-$('#vm').oninput=e=>{volM=e.target.value/100;$('#vmo').textContent=e.target.value+'%';store.set('opta-vm',volM);for(const p of peers.values())applyVol(p)};
+$('#vm').oninput=e=>{
+  volM=e.target.value/100;
+  $('#vmo').textContent=e.target.value+'%';
+  store.set('opta-vm',volM);
+  for(const p of peers.values())applyVol(p);
+  if(stageOwner&&stageOwner!=='me')$('#sv').volume=Math.min(1,volM);
+};
 function openVol(p){volTarget=p;$('#fxpop').classList.add('hide');$('#morepop').classList.add('hide');$('#vpn').textContent=p.name;const v=Math.round((volP[p.name]!=null?volP[p.name]:1)*100);$('#vp').value=v;$('#vpo').textContent=v+'%';$('#volpop').classList.remove('hide')}
 $('#vp').oninput=e=>{if(!volTarget)return;volP[volTarget.name]=e.target.value/100;$('#vpo').textContent=e.target.value+'%';store.set('opta-vp',volP);applyVol(volTarget)};
 document.addEventListener('click',e=>{if(!e.target.closest('#fxpop,#morepop,#bmore')){$('#fxpop').classList.add('hide');$('#morepop').classList.add('hide')}if(!e.target.closest('#volpop,.tile.peer'))$('#volpop').classList.add('hide')});
