@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opta</title>
+<meta name="description" content="Opta: arkadaşlarla sesli sohbet. Yapay zeka asistanı, gürültü temizleme, Spotify ile birlikte dinleme, ekran paylaşımı, ses filtreleri ve çark.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#060607;--panel:#0c0c0e;--p2:#141417;--line:#1d1d21;--ink:#e4e4e7;--mute:#7d7d86;--ok:#3ddc97;--bad:#e5484d;--sp:#1ed760}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--p2)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--p2);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 14px;width:100%}
+.w{background:var(--ink);color:var(--bg);font-weight:500}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hide{display:none!important}
+.note{color:var(--mute);font-size:14px;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#join{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.hero{width:100%;max-width:380px;text-align:center}
+h1{font-size:clamp(40px,10vw,52px);line-height:1.05;margin:0 0 6px;font-weight:700;letter-spacing:-.02em}
+.hero>p{color:var(--mute);margin:0 0 24px}
+#jf{display:grid;gap:14px;text-align:start}
+#jf label{display:grid;gap:6px;font-weight:500;font-size:15px}
+#jbtn{min-height:52px;font-size:17px}
+.err{color:var(--bad);margin:0;min-height:1.2em;font-size:15px}
+</style>
+<main id="join">
+  <section class="hero">
+    <h1>Opta</h1>
+    <p>Arkadaşlarınla sesli sohbet. Bir oda kodu seç, linki gönder.</p>
+    <form id="jf" novalidate>
+      <label>Adın <input id="nm" maxlength="20" autocomplete="nickname" placeholder="ör. Mert"></label>
+      <label>Oda kodu <input id="rm" maxlength="30" autocapitalize="off" spellcheck="false"></label>
+      <button class="w" id="jbtn">Odaya katıl</button>
+      <p class="err" id="jerr" role="alert"></p>
+    </form>
+  </section>
+</main>
+
+<style>
+#room{height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.top .t{flex:1}
+.top b{display:block;font-size:20px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top small{color:var(--mute);font-size:14px}
+.top small i{font-style:normal;color:var(--ok)}
+#copy{border:1px solid var(--line)}
+#music{border-bottom:1px solid var(--line);padding:10px 16px;display:grid;gap:8px}
+#spf,.sprow{display:flex;gap:8px;flex-wrap:wrap}
+#spf input{flex:1 1 220px}
+.sprow button{flex:1 1 auto;font-size:15px}
+#spf button{background:var(--sp);color:#04140a;font-weight:500}
+#spWrap iframe{display:block;border-radius:12px}
+#music.mini #spf,#music.mini .sprow .x,#music.mini .note,#music.mini #spOpen{display:none}
+#spOpen{color:var(--sp);font-size:15px;min-height:44px;display:flex;align-items:center}
+</style>
+<main id="room" class="hide">
+  <header class="top">
+    <div class="t"><b id="rname"></b><small><i id="rcount">1 kişi</i> · <span id="rstat">Bağlanıyor…</span></small></div>
+    <button id="copy">Linki kopyala</button>
+  </header>
+  <section id="music" class="hide" aria-label="Müzik">
+    <form id="spf"><input id="spi" placeholder="Spotify şarkı, albüm veya liste linki" autocomplete="off"><button>Herkese çal</button></form>
+    <div id="spWrap"><div id="spEl"></div></div>
+    <div class="sprow"><button id="spSync" class="x">Herkesi bana eşitle</button><button id="spPause" class="x">Herkes için durdur</button><button id="spMini">Küçült</button></div>
+    <a id="spOpen" class="hide" href="#" target="_blank" rel="noopener">Spotify uygulamasında aç (müziğin sesini orada ayarlayabilirsin)</a>
+    <p class="note">Herkes kendi Spotify hesabından dinler. Tarayıcıda Spotify'a giriş yapmayanlar 30 saniyelik önizleme duyar. Spotify bu oynatıcının sesini değiştirmeye izin vermiyor; müzik yüksekse Diğer > Ses'ten arkadaşlarının sesini artırıp cihazının sesini kıs, ya da şarkıyı Spotify uygulamasında açıp oradan kıs.</p>
+  </section>
+
+<style>
+.body{flex:1;display:flex;min-height:0}
+.main{flex:1;display:flex;flex-direction:column;min-height:0}
+#stage{position:relative;background:#000;height:min(58vh,62%);flex:none;border-bottom:1px solid var(--line)}
+#sv{width:100%;height:100%;object-fit:contain;display:block}
+.sbar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:8px 12px;background:linear-gradient(transparent,#000c)}
+.sbar span{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tiles{flex:1;overflow:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}
+.tile{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 10px 14px;display:grid;justify-items:center;gap:8px;text-align:center}
+.av{width:76px;height:76px;border-radius:50%;background:var(--c);color:#060607;display:grid;place-items:center;font-weight:700;font-size:28px;transition:box-shadow .12s}
+.talk .av{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--ok)}
+.bot{cursor:pointer;border-color:#1f3b2e}
+.bot .av{background:#0f1f18;color:var(--ok);border:2px solid var(--ok)}
+.bot.think .av{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #3ddc9733}}
+.staged #tiles{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));padding:10px;gap:8px}
+.staged .tile{padding:10px 6px 8px;gap:4px}
+.staged .av{width:48px;height:48px;font-size:18px}
+.nm{font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:22px}
+.bd span{font-size:13px;padding:1px 8px;border-radius:999px;background:var(--p2);color:var(--mute)}
+.bd .m{background:#2a1214;color:#f08a8d}
+.bd .f{color:var(--ink)}
+.bd .s{background:#10241a;color:var(--ok)}
+.fl{position:absolute;bottom:40%;font-size:34px;pointer-events:none;animation:up 1.6s ease-out forwards}
+@keyframes up{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-10px) scale(1.2)}100%{transform:translateY(-120px) scale(1);opacity:0}}
+#chat{display:none;flex-direction:column;background:var(--panel);border-left:1px solid var(--line);width:360px}
+.chat #chat{display:flex}
+#msgs{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.msg{overflow-wrap:anywhere;white-space:pre-wrap}.msg b{margin-right:6px}
+.msg.ai{background:#0f1f18;border:1px solid #1f3b2e;border-radius:12px;padding:8px 10px}
+.sys{color:var(--mute);font-size:14px;text-align:center}
+#cf{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line);flex-wrap:wrap}
+#cf input{flex:1 1 100%}
+#cf button{flex:1;padding:0 10px}
+#ask{background:#0f1f18;color:var(--ok);border:1px solid #1f3b2e}
+#cf #vq{flex:0 0 52px;padding:0;display:grid;place-items:center}
+#vq.on{background:var(--ok);color:#04140a}
+@media(max-width:899px){.chat .main{display:none}.chat #chat{width:auto;flex:1;border:0}}
+</style>
+  <div class="body">
+    <div class="main">
+      <section id="stage" class="hide" aria-label="Ekran paylaşımı">
+        <video id="sv" autoplay playsinline></video>
+        <div class="sbar"><span id="slab"></span><button id="sfull">Tam ekran</button></div>
+      </section>
+      <section id="tiles" aria-label="Odadakiler"></section>
+    </div>
+    <aside id="chat" aria-label="Sohbet">
+      <div id="msgs" aria-live="polite"></div>
+      <form id="cf">
+        <input id="ci" placeholder="Mesaj yaz… (@opta ile yapay zekaya sor)" maxlength="500" autocomplete="off">
+        <button class="w">Gönder</button>
+        <button type="button" id="ask">Opta'ya sor</button>
+        <button type="button" id="vq" class="hide" title="Sesle sor" aria-label="Opta'ya sesle sor"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      </form>
+    </aside>
+  </div>
+
+<style>
+#reacts{display:flex;gap:4px;justify-content:center;padding:6px;overflow-x:auto;scrollbar-width:none}
+#reacts::-webkit-scrollbar{display:none}
+#reacts button{font-size:22px;padding:0;min-width:42px;background:transparent}
+#reacts button:active{transform:scale(1.3)}
+.bar{display:flex;gap:8px;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.bar button{display:flex;align-items:center;gap:8px;padding:0 14px;position:relative}
+.bar button.off{background:var(--bad);color:#fff}
+.bar button.on{background:var(--ink);color:var(--bg)}
+#leave{background:#2a1214;color:#f08a8d}
+.sl{display:none}.off .sl{display:inline}
+#unr{position:absolute;top:2px;right:2px;background:var(--bad);color:#fff;border-radius:999px;font-size:13px;min-width:20px;height:20px;line-height:20px;text-align:center;padding:0 5px;font-weight:700}
+@media(max-width:620px){.bar{gap:6px}.bar button{padding:0;flex:1;justify-content:center}.bar .lb{display:none}}
+.pop{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);width:min(380px,calc(100% - 24px));background:var(--p2);border:1px solid var(--line);border-radius:18px;padding:14px;z-index:8;box-shadow:0 20px 50px #000c}
+.pop h3{margin:0 0 10px;font-size:17px}
+.fxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.fxg button{background:var(--panel);border:1px solid var(--line)}
+.fxg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:500;border-color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:15px;min-height:44px}
+.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--ok);flex:none}
+.chk small{display:block;color:var(--mute);font-size:13px}
+#more{display:grid;gap:6px}
+.rng{display:grid;gap:4px;margin-top:12px;font-size:15px}
+.rng div{display:flex;justify-content:space-between}.rng output{color:var(--mute)}
+input[type=range]{padding:0;min-height:36px;border:0;background:transparent;accent-color:var(--ok)}
+.tile.peer{cursor:pointer}
+#more button{text-align:start;background:var(--panel);border:1px solid var(--line)}
+#tap{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:9}
+</style>
+  <div id="reacts" aria-label="Tepkiler"></div>
+  <nav class="bar">
+    <button id="bmic" aria-pressed="false" title="Mikrofon (M)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="sl" d="M4 4l16 16"/></svg><span class="lb">Mikrofon</span></button>
+    <button id="bdeaf" aria-pressed="false" title="Kulaklık"><svg class="i" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/><path class="sl" d="M3 3l18 18"/></svg><span class="lb">Kulaklık</span></button>
+    <button id="bscr" title="Ekran paylaş"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 13V7M9 10l3-3 3 3"/></svg><span class="lb">Ekran</span></button>
+    <button id="bmore" title="Diğer"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span class="lb">Diğer</span></button>
+    <button id="bchat" title="Sohbet ve Opta AI"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="lb">Sohbet</span><span id="unr" class="hide">0</span></button>
+    <button id="leave" title="Odadan çık"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg><span class="lb">Çık</span></button>
+  </nav>
+  <div id="morepop" class="pop hide" role="menu">
+    <div id="more">
+      <button data-a="fx">Ses: filtreler ve gürültü temizleme</button>
+      <button data-a="music">Müzik: Spotify ile birlikte dinle</button>
+      <button data-a="wheel">Çark: doğruluk mu cesaret mi</button>
+      <button data-a="ai">Opta AI ayarları</button>
+    </div>
+  </div>
+  <div id="volpop" class="pop hide" role="dialog" aria-label="Kişi sesi">
+    <h3 id="vpn"></h3>
+    <label class="rng"><div><span>Ses seviyesi</span><output id="vpo">100%</output></div><input type="range" id="vp" min="0" max="200" step="5" value="100"></label>
+  </div>
+  <div id="fxpop" class="pop hide" role="dialog" aria-label="Ses ayarları">
+    <h3>Ses</h3>
+    <div class="fxg" id="fxg"></div>
+    <label class="chk"><input type="checkbox" id="clean" checked><span>Gürültü temizleme<small>Fan, klavye ve uğultuyu keser; konuşmadığında mikrofonu kapatır</small></span></label>
+    <label class="rng"><div><span>Arkadaşların sesi</span><output id="vmo">100%</output></div><input type="range" id="vm" min="0" max="200" step="5" value="100"></label>
+    <p class="note" style="margin-top:6px">Müzik yüksekse bunu artırıp cihazının sesini kıs. Kişi kartına dokunarak tek tek de ayarlayabilirsin.</p>
+    <label class="chk"><input type="checkbox" id="mon"><span>Kendini dinle<small>Filtreleri denemek için, kulaklık tak</small></span></label>
+  </div>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:10;padding:16px}
+.wbox{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;width:min(440px,100%);text-align:center;max-height:100%;overflow:auto}
+.wbox h2{margin:0 0 4px;font-size:24px;line-height:1.1}
+.wbox>p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.wrap{position:relative;width:min(320px,74vw);aspect-ratio:1;margin:0 auto}
+#wc{width:100%;height:100%;display:block}
+.ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid var(--ink)}
+#wres{min-height:84px;margin:14px 0;padding:12px;border-radius:14px;background:var(--p2);display:grid;place-items:center;font-size:17px}
+#wres em{font-style:normal;color:var(--ok);font-weight:500}
+.wbtn{display:flex;gap:8px}.wbtn button{flex:1}
+.form{display:grid;gap:12px;text-align:start}
+.form label{display:grid;gap:6px;font-size:15px;font-weight:500}
+.form a{color:var(--ok)}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;max-width:calc(100% - 24px);overflow-wrap:anywhere;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+</style>
+<div id="wheel" class="modal hide" role="dialog" aria-label="Çark">
+  <div class="wbox">
+    <h2>Doğruluk mu cesaret mi?</h2>
+    <p>Çark herkeste aynı anda döner.</p>
+    <div class="wrap"><canvas id="wc" width="640" height="640"></canvas><div class="ptr"></div></div>
+    <div id="wres">Çevir ve kimin sırası geldiğini gör.</div>
+    <div class="wbtn"><button id="wspin" class="w">Çevir</button><button id="wclose">Kapat</button></div>
+  </div>
+</div>
+<div id="aiset" class="modal hide" role="dialog" aria-label="Opta AI ayarları">
+  <div class="wbox">
+    <h2>Opta AI</h2>
+    <p>Her konuda yardımcı olan yapay zeka. Sohbette <b>@opta</b> yaz ya da "Opta'ya sor"a bas; cevabı herkes görür ve duyar.</p>
+    <form class="form" id="aif">
+      <label>Anthropic API anahtarı
+        <input id="aik" type="password" autocomplete="off" placeholder="sk-ant-…" spellcheck="false">
+      </label>
+      <p class="note">Anahtarı <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> adresinden alırsın. Sadece bu tarayıcıda saklanır, kimseye gönderilmez. Odada yalnızca soru soran kişinin anahtarı gerekir; ücreti o hesaba yansır.</p>
+      <label>Model
+        <select id="aim"><option value="claude-haiku-5-5">Hızlı (Haiku)</option><option value="claude-sonnet-5-5">Daha akıllı (Sonnet)</option></select>
+      </label>
+      <label class="chk"><input type="checkbox" id="ait" checked><span>Cevapları sesli oku<small>Okurken mikrofonun kısa süre kısılır, böylece ses yankı yapmaz</small></span></label>
+      <div class="wbtn"><button class="w">Kaydet</button><button type="button" id="aiclose">Kapat</button></div>
+    </form>
+  </div>
+</div>
+<button id="tap" class="w hide">Sesi açmak için dokun</button>
+<div id="toast" role="status"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const PFX='opta-v1-';
+const COLORS=['#d4d4d8','#a1a1aa','#c9b8a6','#a6b8c9','#b8c9a6','#c9a6b8'];
+const BOTC='#3ddc97';
+const REACTS=['😂','🔥','👏','❤️','😮','🎉','💀','🤡'];
+const FXN={normal:'Normal',robot:'Robot',uzayli:'Uzaylı',telsiz:'Telsiz',magara:'Mağara'};
+const TRUTH=['Telefonunda en son neyi arattın?','Bu odadaki en komik kişi kim?','Gizlice sevdiğin utanç verici şarkı hangisi?','Hiç birine yanlış isimle seslendin mi? Anlat.','Hayalindeki süper güç ne olurdu?','Bu gruptan biriyle ıssız adaya düşsen kimi seçerdin?','Yediğin en kötü yemek neydi?','Çocukken inandığın en saçma şey neydi?','Şu an tarayıcında hangi sekmeler açık?','En son kime mesaj attın ve ne yazdın?'];
+const DARE=['Bir sonraki tura kadar robot filtresiyle konuş.','En sevdiğin şarkının nakaratını mırıldan.','30 saniye boyunca sadece kafiyeli konuş.','Bir hayvan taklidi yap, diğerleri bilsin.','Sonraki mesajını TAMAMEN BÜYÜK HARFLE yaz.','Odadaki birine abartılı bir iltifat et.','10 saniye boyunca maç spikeri gibi anlatım yap.','Bir şarkıyı sadece "la la" ile söyle, diğerleri bilsin.','Bir sonraki tura kadar her cümleye "kanka" diye başla.','Opta AI\'a komik bir soru sor.'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const initials=n=>(n||'?').trim().split(/\s+/).slice(0,2).map(w=>[...w][0]||'').join('').toLocaleUpperCase('tr')||'?';
+const rnd=n=>Math.floor(Math.random()*n);
+const clean=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30).replace(/-+$/,'');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const me={id:null,name:'',color:'#888',muted:false,deaf:false,fx:'normal',sharing:false,el:null};
+const bot={name:'Opta AI',color:BOTC,el:null,thinking:new Set()};
+const peers=new Map();
+let peer=null,lobby=null,room='',raw=null,ctx=null,inG=null,bus=null,monG=null,dest=null,out=null,meAn=null,fxNodes=[],unread=0,spinning=false,rot=0,tries=0;
+let srcN=null,hp=null,lp=null,gate=null,gateAn=null,duck=null,cleanOn=true;
+let myScreen=null;const scrCalls=new Map();let stageOwner=null;
+let ai=Object.assign({key:'',model:'claude-haiku-5-5',tts:true},store.get('opta-ai',{}));
+const hist=[];
+let volM=store.get('opta-vm',1);const volP=store.get('opta-vp',{});let volTarget=null;
+
+$('#nm').value=store.get('opta-name','');
+$('#rm').value=clean(decodeURIComponent(location.hash.slice(1)))||('oda-'+(1000+rnd(9000)));
+
+const err=t=>$('#jerr').textContent=t;
+const status=t=>$('#rstat').textContent=t;
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),3000)}
+
+/* ---------- sesler ---------- */
+function blip(f=880,d=.08,type='sine',v=.1){if(!ctx)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d+.02)}
+function fanfare(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>blip(f,.18,'triangle',.12),i*110))}
+
+/* ---------- filtreler ---------- */
+function curve(k){const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=(1+k)*x/(1+k*Math.abs(x))}return c}
+function ring(i,o,f){const g=ctx.createGain();g.gain.value=0;const os=ctx.createOscillator();os.frequency.value=f;os.connect(g.gain);os.start();const b=ctx.createGain();b.gain.value=1.6;i.connect(g);g.connect(b);b.connect(o);return[g,os,b]}
+const FX={
+  normal:(i,o)=>{i.connect(o);return[]},
+  robot:(i,o)=>ring(i,o,55),
+  uzayli:(i,o)=>{const h=ctx.createBiquadFilter();h.type='highpass';h.frequency.value=280;const r=ring(h,o,420);i.connect(h);return[h,...r]},
+  telsiz:(i,o)=>{const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1600;bp.Q.value=1.4;const ws=ctx.createWaveShaper();ws.curve=curve(30);const g=ctx.createGain();g.gain.value=.55;i.connect(bp);bp.connect(ws);ws.connect(g);g.connect(o);return[bp,ws,g]},
+  magara:(i,o)=>{const d=ctx.createDelay(1);d.delayTime.value=.24;const fb=ctx.createGain();fb.gain.value=.45;const l=ctx.createBiquadFilter();l.type='lowpass';l.frequency.value=2400;i.connect(o);i.connect(d);d.connect(l);l.connect(fb);fb.connect(d);l.connect(o);return[d,fb,l]}
+};
+function setFx(n){
+  if(!FX[n])n='normal';
+  inG.disconnect();inG.connect(meAn);
+  fxNodes.forEach(x=>{try{x.disconnect()}catch(e){}try{x.stop&&x.stop()}catch(e){}});
+  fxNodes=FX[n](inG,bus);me.fx=n;
+  document.querySelectorAll('#fxg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===n));
+}
+$('#fxg').innerHTML=Object.entries(FXN).map(([k,v])=>`<button data-fx="${k}" aria-pressed="false">${v}</button>`).join('');
+
+/* ---------- gürültü temizleme: tarayıcı gürültü bastırma + filtre + gürültü kapısı ---------- */
+function setClean(on){
+  cleanOn=on;try{srcN.disconnect()}catch(e){}
+  if(on)srcN.connect(hp);else{srcN.connect(duck);gate.gain.cancelScheduledValues(0);gate.gain.value=1}
+  const t=raw.getAudioTracks()[0];
+  if(t&&t.applyConstraints)t.applyConstraints({echoCancellation:true,autoGainControl:true,noiseSuppression:on}).catch(()=>{});
+  $('#clean').checked=on;store.set('opta-clean',on);
+}
+const gbuf=new Float32Array(1024);let gOpen=0;
+setInterval(()=>{
+  if(!ctx||!cleanOn)return;
+  gateAn.getFloatTimeDomainData(gbuf);let s=0;for(let i=0;i<gbuf.length;i++)s+=gbuf[i]*gbuf[i];
+  const now=performance.now();if(Math.sqrt(s/gbuf.length)>.012)gOpen=now;
+  const want=now-gOpen<350?1:0;gate.gain.setTargetAtTime(want,ctx.currentTime,want?.01:.08);
+},20);
+
+/* ---------- katılma ---------- */
+$('#jf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const nm=$('#nm').value.trim().slice(0,20),rm=clean($('#rm').value);
+  if(!nm||!rm){err('Ad ve oda kodu gerekli.');return}
+  if(typeof Peer==='undefined'){err('Bağlantı kütüphanesi yüklenemedi. İnternetini kontrol edip sayfayı yenile.');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err('Mikrofona erişilemiyor. Sayfayı https:// adresinden aç.');return}
+  $('#jbtn').disabled=true;err('');
+  cleanOn=store.get('opta-clean',true);
+  try{raw=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:cleanOn,autoGainControl:true}})}
+  catch(x){$('#jbtn').disabled=false;err('Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verip tekrar dene.');return}
+  store.set('opta-name',nm);
+  me.name=nm;me.color=COLORS[hash(nm)%COLORS.length];room=rm;
+  try{history.replaceState(null,'','#'+rm)}catch(x){}
+  ctx=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();
+  srcN=ctx.createMediaStreamSource(raw);
+  hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=85;
+  lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;
+  gate=ctx.createGain();gateAn=ctx.createAnalyser();gateAn.fftSize=1024;
+  duck=ctx.createGain();inG=ctx.createGain();
+  hp.connect(lp);lp.connect(gate);lp.connect(gateAn);gate.connect(duck);duck.connect(inG);
+  meAn=ctx.createAnalyser();meAn.fftSize=512;
+  dest=ctx.createMediaStreamDestination();out=dest.stream;
+  bus=ctx.createGain();bus.connect(dest);monG=ctx.createGain();monG.gain.value=0;bus.connect(monG);monG.connect(ctx.destination);
+  setClean(cleanOn);setFx('normal');
+  $('#join').classList.add('hide');$('#room').classList.remove('hide');
+  if(matchMedia('(min-width:900px)').matches)$('#room').classList.add('chat');
+  $('#rname').textContent=rm;
+  botTile();tile(me,true);start();
+  sys('Odaya girdin. Linki kopyalayıp arkadaşlarına gönder. Yapay zekaya sormak için mesajına @opta yaz.');
+});
+
+function start(){
+  peer=new Peer();
+  peer.on('open',id=>{me.id=id;claim(true)});
+  peer.on('connection',c=>wire(c));
+  peer.on('call',call=>{
+    if(call.metadata&&call.metadata.kind==='screen'){onScreenCall(call);return}
+    call.answer(out);onCall(call);
+  });
+  peer.on('disconnected',()=>{status('Sunucu bağlantısı koptu, yeniden deneniyor…');setTimeout(()=>{try{peer.destroyed||peer.reconnect()}catch(e){}},1500)});
+  peer.on('error',e=>{if(e.type!=='peer-unavailable')status('Hata: '+e.type)});
+}
+
+/* Oda anahtarı: odadaki biri oda kodunu kimlik olarak tutar, yeni gelenlere üye listesini verir */
+function claim(first){
+  if(lobby)return;
+  const l=new Peer(PFX+room);
+  l.on('open',()=>{
+    lobby=l;
+    if(first)status(peers.size?'Bağlandın':'Odayı sen açtın, arkadaşlarını bekle');
+    l.on('connection',c=>c.on('open',()=>{c.send({t:'list',ids:[me.id,...peers.keys()]});setTimeout(()=>{try{c.close()}catch(e){}},3000)}));
+  });
+  l.on('error',e=>{if(e.type==='unavailable-id'){try{l.destroy()}catch(x){}if(first)ask()}});
+}
+function ask(){
+  status('Odaya bağlanıyor…');
+  const c=peer.connect(PFX+room,{reliable:true});let got=false;
+  c.on('data',d=>{
+    if(got||!d||d.t!=='list'||!Array.isArray(d.ids))return;got=true;
+    const ids=d.ids.filter(i=>typeof i==='string'&&i!==me.id&&!peers.has(i));
+    ids.forEach(dial);
+    status(ids.length?'Bağlandın':'Odada başka kimse yok');
+    setTimeout(()=>{try{c.close()}catch(e){}},500);
+  });
+  setTimeout(()=>{
+    if(got)return;try{c.close()}catch(e){}
+    if(++tries<5)claim(true);else status('Odaya ulaşılamadı. Sayfayı yenileyip tekrar dene.');
+  },7000);
+}
+setInterval(()=>{if(peer&&me.id&&!lobby&&tries<5&&[me.id,...peers.keys()].sort()[0]===me.id)claim(false)},20000);
+
+function dial(id){
+  if(peers.has(id))return;
+  wire(peer.connect(id,{reliable:true}));
+  onCall(peer.call(id,out));
+}
+function getP(id){
+  let p=peers.get(id);
+  if(!p){p={id,name:'…',color:'#5b6275',muted:false,deaf:false,fx:'normal',sharing:false,el:null};peers.set(id,p);tile(p)}
+  return p;
+}
+function wire(c){
+  const p=getP(c.peer);p.conn=c;
+  c.on('open',()=>c.send({t:'hello',name:me.name,color:me.color,muted:me.muted,deaf:me.deaf,fx:me.fx,sharing:me.sharing}));
+  c.on('data',d=>onData(p,d));
+  c.on('close',()=>drop(c.peer));
+  c.on('error',()=>drop(c.peer));
+}
+function playEl(a){a.play().catch(()=>$('#tap').classList.remove('hide'))}
+function onCall(call){
+  if(!call)return;
+  const p=getP(call.peer);p.call=call;
+  call.on('stream',s=>{
+    if(p.stream===s)return;p.stream=s;
+    if(!p.audio){p.audio=new Audio();p.audio.autoplay=true;p.audio.setAttribute('playsinline','')}
+    p.audio.srcObject=s;playEl(p.audio);
+    try{const an=ctx.createAnalyser();an.fftSize=512;const sn=ctx.createMediaStreamSource(s);sn.connect(an);p.an=an;p.boost=ctx.createGain();p.boost.gain.value=0;sn.connect(p.boost);p.boost.connect(ctx.destination)}catch(e){}
+    applyVol(p);
+  });
+  call.on('close',()=>drop(call.peer));
+}
+function drop(id){
+  const p=peers.get(id);if(!p)return;peers.delete(id);
+  try{p.conn&&p.conn.close()}catch(e){}try{p.call&&p.call.close()}catch(e){}try{p.scr&&p.scr.close()}catch(e){}
+  const sc=scrCalls.get(id);if(sc){try{sc.close()}catch(e){}scrCalls.delete(id)}
+  if(p.audio){p.audio.pause();p.audio.srcObject=null}
+  hideStage(id);bot.thinking.delete(id);botTile();
+  p.el&&p.el.remove();
+  if(p.hello){sys(p.name+' ayrıldı');blip(330,.12)}
+  count();
+  if(!lobby)setTimeout(()=>{if(!lobby&&me.id&&[me.id,...peers.keys()].sort()[0]===me.id)claim(false)},1200+rnd(1000));
+}
+const bc=m=>{for(const p of peers.values())if(p.conn&&p.conn.open)try{p.conn.send(m)}catch(e){}};
+const sendSt=()=>bc({t:'st',muted:me.muted,deaf:me.deaf,fx:me.fx,sharing:me.sharing});
+
+function onData(p,d){
+  if(!d||typeof d!=='object')return;
+  switch(d.t){
+    case 'hello':
+      p.name=String(d.name||'?').slice(0,20);p.color=COLORS.includes(d.color)?d.color:'#5b6275';
+      p.muted=!!d.muted;p.deaf=!!d.deaf;p.fx=FXN[d.fx]?d.fx:'normal';p.sharing=!!d.sharing;
+      if(!p.hello){
+        p.hello=true;sys(p.name+' katıldı');blip(660,.1);blip(990,.12);
+        if(myScreen&&!scrCalls.has(p.id))shareTo(p.id);
+        if(spOwner===me.id&&spUri&&p.conn&&p.conn.open)p.conn.send({t:'sp',uri:spUri,pos:spPos,play:!spPaused});
+      }
+      tile(p);break;
+    case 'st':p.muted=!!d.muted;p.deaf=!!d.deaf;p.fx=FXN[d.fx]?d.fx:'normal';p.sharing=!!d.sharing;if(!p.sharing)hideStage(p.id);tile(p);break;
+    case 'chat':{const x=String(d.x||'').slice(0,500);addMsg(p.name,p.color,x);break}
+    case 'react':if(REACTS.includes(d.e)){float(p.el,d.e);blip(1200,.05,'sine',.05)}break;
+    case 'spin':runSpin(d,p.name);break;
+    case 'think':if(d.on)bot.thinking.add(p.id);else bot.thinking.delete(p.id);botTile();break;
+    case 'bot':{const a=String(d.a||'').slice(0,4000);if(a){addMsg(bot.name,BOTC,a,false,true);speak(a)}break}
+    case 'sp':{const u=spParse(String(d.uri||''));if(!u)break;spOwner=p.id;if(u!==spUri)sys(p.name+' müzik açtı');spApply(u,Math.max(0,+d.pos||0),!!d.play);break}
+  }
+}
+
+/* ---------- kartlar ---------- */
+function tile(p,self){
+  if(!p.el){p.el=document.createElement('div');p.el.className='tile'+(self?'':' peer');if(!self){p.el.tabIndex=0;p.el.setAttribute('role','button');p.el.title='Sesini ayarla';const o=e=>{e.stopPropagation();openVol(p)};p.el.onclick=o;p.el.onkeydown=e=>{if(e.key==='Enter')o(e)}}p.el.innerHTML='<div class="av"></div><div class="nm"></div><div class="bd"></div>';self?$('#tiles').prepend(p.el):$('#tiles').appendChild(p.el)}
+  p.el.style.setProperty('--c',p.color);
+  p.el.querySelector('.av').textContent=initials(p.name);
+  p.el.querySelector('.nm').textContent=p.name+(self?' (sen)':'');
+  const b=[];
+  if(p.deaf)b.push(['m','Kulaklık kapalı']);else if(p.muted)b.push(['m','Sessiz']);
+  if(p.sharing)b.push(['s','Ekran paylaşıyor']);
+  if(p.fx!=='normal')b.push(['f',FXN[p.fx]]);
+  p.el.querySelector('.bd').innerHTML=b.map(x=>`<span class="${x[0]}">${esc(x[1])}</span>`).join('');
+  count();
+}
+function botTile(){
+  if(!bot.el){
+    bot.el=document.createElement('div');bot.el.className='tile bot';bot.el.tabIndex=0;bot.el.setAttribute('role','button');
+    bot.el.innerHTML='<div class="av">AI</div><div class="nm">Opta AI</div><div class="bd"></div>';
+    $('#tiles').prepend(bot.el);
+    const go=()=>{openChat();const i=$('#ci');if(!/^@opta/i.test(i.value))i.value='@opta '+i.value;i.focus()};
+    bot.el.onclick=go;bot.el.onkeydown=e=>{if(e.key==='Enter')go()};
+  }
+  const th=bot.thinking.size>0;bot.el.classList.toggle('think',th);
+  bot.el.querySelector('.bd').innerHTML=`<span class="s">${th?'Düşünüyor…':'@opta ile sor'}</span>`;
+}
+function count(){$('#rcount').textContent=(peers.size+1)+' kişi'}
+function float(el,e){if(!el)return;const s=document.createElement('span');s.className='fl';s.textContent=e;s.style.left=(15+rnd(55))+'%';el.appendChild(s);setTimeout(()=>s.remove(),1700)}
+
+const buf=new Uint8Array(512);
+function check(el,an,off){if(!el||!an)return;an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}el.classList.toggle('talk',!off&&Math.sqrt(s/buf.length)>.035)}
+setInterval(()=>{if(!ctx)return;check(me.el,meAn,me.muted);for(const p of peers.values())check(p.el,p.an,p.muted)},110);
+
+/* ---------- sohbet ---------- */
+const chatOpen=()=>$('#room').classList.contains('chat');
+function openChat(){$('#room').classList.add('chat');unread=0;$('#unr').classList.add('hide')}
+function push(d){const m=$('#msgs');const near=m.scrollHeight-m.scrollTop-m.clientHeight<120;m.appendChild(d);if(near)m.scrollTop=m.scrollHeight}
+function addMsg(n,c,x,self,isBot){
+  const d=document.createElement('div');d.className='msg'+(isBot?' ai':'');
+  const col=isBot?BOTC:(COLORS.includes(c)?c:'#9ea5b6');
+  d.innerHTML=`<b style="color:${col}">${esc(n)}</b><span></span>`;d.querySelector('span').textContent=x;push(d);
+  hist.push((isBot?'Opta AI':n)+': '+x);if(hist.length>24)hist.shift();
+  if(!self&&!chatOpen()){unread++;$('#unr').textContent=unread;$('#unr').classList.remove('hide');blip(740,.06)}
+}
+function sys(x){const d=document.createElement('div');d.className='sys';d.textContent=x;push(d)}
+function send(forceAI,text){
+  let x=(text!=null?text:$('#ci').value).trim().slice(0,500);if(!x)return;
+  if(forceAI&&!/^@opta\b/i.test(x))x='@opta '+x;
+  if(text==null)$('#ci').value='';
+  addMsg(me.name,me.color,x,true);bc({t:'chat',x});
+  const m=x.match(/^@opta\b[\s,:]*([\s\S]*)/i);
+  if(m)askAI(m[1].trim()||'Merhaba!');
+}
+$('#cf').addEventListener('submit',e=>{e.preventDefault();send(false)});
+$('#ask').onclick=()=>{if(!$('#ci').value.trim()){$('#ci').value='@opta ';$('#ci').focus();return}send(true)};
+
+/* ---------- Opta AI ---------- */
+const SYS='Sen Opta adlı sesli sohbet uygulamasının yapay zeka asistanısın. Bir grup arkadaş sesli konuşurken sana yazıyor. Her konuda yardımcı ol: bilgi, ödev mantığı, tavsiye, oyun, şaka, şarkı önerisi, hesap. Kullanıcı hangi dilde yazdıysa o dilde, samimi ve kısa cevap ver (çoğunlukla 2-5 cümle), çünkü cevabın sesli okunacak. Markdown, başlık, tablo veya emoji listesi kullanma; düz cümle yaz. Bilmediğin güncel olayları uydurma, emin olmadığını söyle.';
+async function askAI(q){
+  if(!ai.key){sys('Opta AI için önce API anahtarını gir (Diğer > Opta AI ayarları).');openAI();return}
+  bot.thinking.add('me');botTile();bc({t:'think',on:true});
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':ai.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:ai.model,max_tokens:700,system:SYS,messages:[{role:'user',content:`Odadakiler: ${[me.name,...[...peers.values()].filter(p=>p.hello).map(p=>p.name)].join(', ')}\nSon sohbet:\n${hist.slice(-16).join('\n')}\n\n${me.name} soruyor: ${q}`}]})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(r.status===401?'API anahtarı geçersiz.':(j.error&&j.error.message)||('Hata '+r.status));
+    const a=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim().slice(0,4000)||'…';
+    addMsg(bot.name,BOTC,a,true,true);bc({t:'bot',a});speak(a);
+  }catch(e){sys('Opta cevap veremedi: '+(e.message||'bağlantı hatası'))}
+  finally{bot.thinking.delete('me');botTile();bc({t:'think',on:false})}
+}
+function speak(a){
+  if(!ai.tts||!window.speechSynthesis)return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(a.slice(0,900));u.lang='tr-TR';u.rate=1.05;
+    const v=speechSynthesis.getVoices().find(v=>/^tr/i.test(v.lang));if(v)u.voice=v;
+    const end=()=>{duck&&duck.gain.setTargetAtTime(1,ctx.currentTime,.05);bot.el&&bot.el.classList.remove('talk')};
+    u.onstart=()=>{duck&&duck.gain.setTargetAtTime(0,ctx.currentTime,.02);bot.el&&bot.el.classList.add('talk')};
+    u.onend=end;u.onerror=end;speechSynthesis.speak(u);
+  }catch(e){}
+}
+function openAI(){$('#aik').value=ai.key;$('#aim').value=ai.model;$('#ait').checked=ai.tts;$('#aiset').classList.remove('hide')}
+$('#aif').addEventListener('submit',e=>{e.preventDefault();ai={key:$('#aik').value.trim(),model:$('#aim').value,tts:$('#ait').checked};store.set('opta-ai',ai);$('#aiset').classList.add('hide');toast(ai.key?'Opta AI hazır':'Ayarlar kaydedildi')});
+$('#aiclose').onclick=()=>$('#aiset').classList.add('hide');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){
+  $('#vq').classList.remove('hide');let rec=null;
+  $('#vq').onclick=()=>{
+    if(rec){rec.stop();return}
+    rec=new SR();rec.lang='tr-TR';rec.interimResults=false;rec.maxAlternatives=1;
+    $('#vq').classList.add('on');toast('Dinliyorum, sorunu söyle…');
+    rec.onresult=e=>{const t=e.results[0][0].transcript;if(t)send(true,t)};
+    rec.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')toast('Ses tanınamadı: '+e.error)};
+    rec.onend=()=>{rec=null;$('#vq').classList.remove('on')};
+    try{rec.start()}catch(e){rec=null;$('#vq').classList.remove('on')}
+  };
+}
+
+/* ---------- ekran paylaşımı ---------- */
+function showStage(id,stream,name,self){
+  const v=$('#sv');v.srcObject=stream;v.muted=!!self||me.deaf;stageOwner=id;
+  $('#slab').textContent=self?'Ekranını paylaşıyorsun':name+' ekranını paylaşıyor';
+  $('#stage').classList.remove('hide');$('.main').classList.add('staged');playEl(v);
+}
+function hideStage(id){
+  if(stageOwner!==id)return;stageOwner=null;
+  const v=$('#sv');v.srcObject=null;$('#stage').classList.add('hide');$('.main').classList.remove('staged');
+}
+function onScreenCall(call){
+  const p=getP(call.peer);try{p.scr&&p.scr.close()}catch(e){}p.scr=call;
+  call.answer();
+  call.on('stream',s=>{if(!me.sharing)showStage(p.id,s,p.name,false);else toast(p.name+' de ekran paylaşıyor')});
+  call.on('close',()=>{if(p.scr===call){p.scr=null;hideStage(p.id)}});
+}
+function shareTo(id){if(!myScreen)return;try{const c=peer.call(id,myScreen,{metadata:{kind:'screen'}});if(c)scrCalls.set(id,c)}catch(e){}}
+async function startShare(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Bu cihaz ekran paylaşımını desteklemiyor. Bilgisayardan Chrome, Edge veya Firefox ile dene.');return}
+  try{myScreen=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30}},audio:true})}catch(e){myScreen=null;return}
+  me.sharing=true;$('#bscr').classList.add('on');
+  myScreen.getVideoTracks()[0].addEventListener('ended',stopShare);
+  for(const p of peers.values())if(p.hello)shareTo(p.id);
+  showStage('me',myScreen,me.name,true);tile(me,true);sendSt();
+  sys('Ekranını paylaşıyorsun. Sekme sesini de paylaşmak için seçim penceresinde "Sekme sesini paylaş"ı işaretleyebilirsin.');
+}
+function stopShare(){
+  if(!myScreen)return;myScreen.getTracks().forEach(t=>t.stop());myScreen=null;
+  for(const c of scrCalls.values())try{c.close()}catch(e){}scrCalls.clear();
+  me.sharing=false;$('#bscr').classList.remove('on');hideStage('me');tile(me,true);sendSt();
+}
+$('#bscr').onclick=()=>me.sharing?stopShare():startShare();
+$('#sfull').onclick=()=>{const v=$('#sv'),s=$('#stage');try{(s.requestFullscreen?s.requestFullscreen():v.webkitEnterFullscreen())}catch(e){}};
+
+/* ---------- Spotify ile birlikte dinleme ---------- */
+let spCtl=null,spUri='',spPos=0,spPaused=true,spOwner=null,spReady=null;
+function spParse(s){
+  s=s.trim();let m=s.match(/^spotify:(track|album|playlist|episode|show|artist):([A-Za-z0-9]{10,40})$/);
+  if(m)return`spotify:${m[1]}:${m[2]}`;
+  m=s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]{10,40})/);
+  return m?`spotify:${m[1]}:${m[2]}`:null;
+}
+function spInit(uri){
+  if(spReady)return spReady;
+  spReady=new Promise((res,rej)=>{
+    window.onSpotifyIframeApiReady=api=>api.createController($('#spEl'),{uri,width:'100%',height:80},c=>{
+      spCtl=c;c.addListener('playback_update',e=>{const d=e.data||{};spPos=d.position||0;spPaused=!!d.isPaused;$('#spPause').textContent=spPaused?'Herkes için devam':'Herkes için durdur'});res(c);
+    });
+    const s=document.createElement('script');s.src='https://open.spotify.com/embed/iframe-api/v1';s.async=true;
+    s.onerror=()=>{spReady=null;rej(new Error('yüklenemedi'))};document.body.appendChild(s);
+  });
+  return spReady;
+}
+async function spApply(uri,pos,play){
+  $('#music').classList.remove('hide');
+  const fresh=!spCtl;
+  try{
+    const c=await spInit(uri);
+    const changed=!fresh&&spUri!==uri;if(changed)c.loadUri(uri);spUri=uri;
+    const pr=uri.split(':');$('#spOpen').href='https://open.spotify.com/'+pr[1]+'/'+pr[2];$('#spOpen').classList.remove('hide');
+    setTimeout(()=>{try{
+      if(play){if(fresh||changed)c.play();else c.resume();if(pos>1500)setTimeout(()=>c.seek(pos/1000),700)}
+      else{c.pause();if(pos>1500)c.seek(pos/1000)}
+    }catch(e){}},fresh?1500:900);
+    if(play)setTimeout(()=>{if(spPaused&&spUri===uri)toast('Müzik başlamadıysa oynatıcıdaki oynat düğmesine bas')},4500);
+  }catch(e){toast('Spotify oynatıcısı yüklenemedi')}
+}
+$('#spf').addEventListener('submit',e=>{
+  e.preventDefault();const u=spParse($('#spi').value);
+  if(!u){toast('Geçerli bir Spotify linki yapıştır (Paylaş > Linki kopyala)');return}
+  $('#spi').value='';spOwner=me.id;spApply(u,0,true);bc({t:'sp',uri:u,pos:0,play:true});sys('Herkese müzik açtın');
+});
+$('#spSync').onclick=()=>{if(!spUri){toast('Önce bir şarkı aç');return}spOwner=me.id;bc({t:'sp',uri:spUri,pos:spPos,play:!spPaused});toast('Herkes senin şarkına ve dakikana eşitlendi')};
+$('#spPause').onclick=()=>{if(!spUri)return;const play=spPaused;spOwner=me.id;spApply(spUri,spPos,play);bc({t:'sp',uri:spUri,pos:spPos,play})};
+$('#spOpen').addEventListener('click',()=>{try{spCtl&&spCtl.pause()}catch(e){}toast('Buradaki oynatıcı durduruldu, müzik Spotify uygulamasında devam eder')});
+$('#spMini').onclick=()=>{const m=$('#music').classList.toggle('mini');$('#spMini').textContent=m?'Büyüt':'Küçült'};
+
+/* ---------- kontroller ---------- */
+$('#reacts').innerHTML=REACTS.map(e=>`<button data-e="${e}" aria-label="Tepki ${e}">${e}</button>`).join('');
+$('#reacts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;float(me.el,b.dataset.e);bc({t:'react',e:b.dataset.e})});
+function setMute(v){me.muted=v;raw.getAudioTracks().forEach(t=>t.enabled=!v);$('#bmic').classList.toggle('off',v);$('#bmic').setAttribute('aria-pressed',v);tile(me,true);sendSt()}
+function vol(p){return me.deaf?0:volM*(volP[p.name]!=null?volP[p.name]:1)}
+function applyVol(p){const v=vol(p);if(p.audio){p.audio.volume=Math.min(1,v);p.audio.muted=v===0}if(p.boost)p.boost.gain.value=Math.max(0,v-1)}
+function setDeaf(v){me.deaf=v;for(const p of peers.values())applyVol(p);if(stageOwner&&stageOwner!=='me')$('#sv').muted=v;$('#bdeaf').classList.toggle('off',v);$('#bdeaf').setAttribute('aria-pressed',v);setMute(v)}
+$('#bmic').onclick=()=>{if(me.deaf)setDeaf(false);else setMute(!me.muted);blip(me.muted?400:700,.07)};
+$('#bdeaf').onclick=()=>{setDeaf(!me.deaf);blip(me.deaf?300:600,.07)};
+document.addEventListener('keydown',e=>{
+  if(e.key.toLowerCase()==='m'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&raw)$('#bmic').click();
+  if(e.key==='Escape'){$('#volpop').classList.add('hide');$('#fxpop').classList.add('hide');$('#morepop').classList.add('hide');$('#aiset').classList.add('hide');if(!spinning)$('#wheel').classList.add('hide')}
+});
+$('#bmore').onclick=()=>{$('#fxpop').classList.add('hide');$('#morepop').classList.toggle('hide')};
+$('#more').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;$('#morepop').classList.add('hide');
+  const a=b.dataset.a;
+  if(a==='fx')$('#fxpop').classList.remove('hide');
+  else if(a==='music'){const m=$('#music');if(m.classList.contains('hide')||m.classList.contains('mini')){m.classList.remove('hide','mini');$('#spMini').textContent='Küçült';$('#spi').focus()}else if(!spUri)m.classList.add('hide');else{m.classList.add('mini');$('#spMini').textContent='Büyüt'}}
+  else if(a==='wheel')openWheel();
+  else if(a==='ai')openAI();
+});
+$('#fxg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setFx(b.dataset.fx);tile(me,true);sendSt();toast('Filtre: '+FXN[me.fx])});
+$('#clean').onchange=e=>{setClean(e.target.checked);toast(e.target.checked?'Gürültü temizleme açık':'Gürültü temizleme kapalı')};
+$('#mon').onchange=e=>{monG.gain.value=e.target.checked?1:0};
+$('#vm').value=Math.round(volM*100);$('#vmo').textContent=$('#vm').value+'%';
+$('#vm').oninput=e=>{volM=e.target.value/100;$('#vmo').textContent=e.target.value+'%';store.set('opta-vm',volM);for(const p of peers.values())applyVol(p)};
+function openVol(p){volTarget=p;$('#fxpop').classList.add('hide');$('#morepop').classList.add('hide');$('#vpn').textContent=p.name;const v=Math.round((volP[p.name]!=null?volP[p.name]:1)*100);$('#vp').value=v;$('#vpo').textContent=v+'%';$('#volpop').classList.remove('hide')}
+$('#vp').oninput=e=>{if(!volTarget)return;volP[volTarget.name]=e.target.value/100;$('#vpo').textContent=e.target.value+'%';store.set('opta-vp',volP);applyVol(volTarget)};
+document.addEventListener('click',e=>{if(!e.target.closest('#fxpop,#morepop,#bmore')){$('#fxpop').classList.add('hide');$('#morepop').classList.add('hide')}if(!e.target.closest('#volpop,.tile.peer'))$('#volpop').classList.add('hide')});
+$('#bchat').onclick=()=>{if(chatOpen())$('#room').classList.remove('chat');else{openChat();$('#ci').focus()}};
+$('#copy').onclick=async()=>{
+  const u=location.href.split('#')[0]+'#'+room;
+  if(location.protocol==='file:'){toast('Link sadece sayfa internette yayındayken çalışır. Oda kodu: '+room);return}
+  try{await navigator.clipboard.writeText(u);toast('Link kopyalandı, arkadaşlarına gönder')}catch(e){toast(u)}
+};
+$('#tap').onclick=()=>{ctx&&ctx.resume();for(const p of peers.values())p.audio&&p.audio.play().catch(()=>{});$('#sv').play().catch(()=>{});$('#tap').classList.add('hide')};
+function bye(){try{lobby&&lobby.destroy()}catch(e){}try{peer&&peer.destroy()}catch(e){}}
+window.addEventListener('pagehide',bye);
+$('#leave').onclick=()=>{stopShare();bye();raw&&raw.getTracks().forEach(t=>t.stop());location.reload()};
+
+/* ---------- çark ---------- */
+const cv=$('#wc'),g2=cv.getContext('2d');
+const SEG=['#1c1c20','#2a2a30'];
+let wnames=[];
+function draw(){
+  const W=cv.width,c=W/2,r=c-8,n=Math.max(wnames.length,1),s=Math.PI*2/n;
+  g2.clearRect(0,0,W,W);
+  for(let i=0;i<n;i++){
+    const a=rot+i*s;g2.beginPath();g2.moveTo(c,c);g2.arc(c,c,r,a,a+s);g2.closePath();
+    g2.fillStyle=SEG[i%SEG.length];g2.fill();g2.strokeStyle='#060607';g2.lineWidth=4;g2.stroke();
+    g2.save();g2.translate(c,c);g2.rotate(a+s/2);g2.fillStyle='#e4e4e7';g2.font='500 30px Rubik,sans-serif';g2.textAlign='right';g2.textBaseline='middle';
+    const t=wnames[i]||'';g2.fillText(t.length>12?t.slice(0,11)+'…':t,r-22,0);g2.restore();
+  }
+  g2.beginPath();g2.arc(c,c,34,0,Math.PI*2);g2.fillStyle='#060607';g2.fill();
+}
+function names(){return [me.name,...[...peers.values()].filter(p=>p.hello).map(p=>p.name)]}
+function openWheel(){$('#wheel').classList.remove('hide');if(!spinning){wnames=names();draw()}}
+$('#wclose').onclick=()=>$('#wheel').classList.add('hide');
+$('#wspin').onclick=()=>{
+  if(spinning)return;
+  const ns=names(),kind=Math.random()<.5?'d':'c',list=kind==='d'?TRUTH:DARE;
+  const d={t:'spin',names:ns,idx:rnd(ns.length),kind,q:list[rnd(list.length)],turns:5+rnd(3)};
+  bc(d);runSpin(d,me.name);
+};
+function runSpin(d,by){
+  if(spinning||!Array.isArray(d.names)||!d.names.length||d.names.length>40)return;
+  const ns=d.names.map(x=>String(x).slice(0,20)),idx=Math.max(0,Math.min(ns.length-1,d.idx|0)),turns=Math.max(3,Math.min(9,d.turns|0));
+  const kind=d.kind==='d'?'Doğruluk':'Cesaret',q=String(d.q||'').slice(0,200);
+  spinning=true;wnames=ns;$('#wheel').classList.remove('hide');$('#wspin').disabled=true;
+  $('#wres').textContent=by+' çarkı çeviriyor…';
+  const s=Math.PI*2/ns.length,from=((rot%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+  let to=-Math.PI/2-(idx+.5)*s;while(to<from)to+=Math.PI*2;to+=turns*Math.PI*2;
+  const T=4200,t0=performance.now();let last=-1;
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  (function f(now){
+    const k=reduce?1:Math.min(1,(now-t0)/T),e=1-Math.pow(1-k,3);
+    rot=from+(to-from)*e;draw();
+    const seg=Math.floor(((-Math.PI/2-rot)%(Math.PI*2)+Math.PI*4)/s);if(seg!==last){last=seg;blip(1500,.025,'square',.03)}
+    if(k<1)requestAnimationFrame(f);
+    else{
+      spinning=false;$('#wspin').disabled=false;fanfare();
+      $('#wres').innerHTML=`<div><b>${esc(ns[idx])}</b> → <em>${kind}</em><br>${esc(q)}</div>`;
+      sys(`Çark: ${ns[idx]} → ${kind}: ${q}`);
+    }
+  })(performance.now());
+}
+if(window.speechSynthesis)try{speechSynthesis.getVoices()}catch(e){}
+}
+</script>
+</body>
+</html>
