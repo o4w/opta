@@ -3,1203 +3,264 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Opta</title>
-<meta name="description" content="Opta: Discord tarzı, sunucusuz sesli ve yazılı sohbet platformu.">
+<title>Opta: arkadaşlarınla sesli sohbet</title>
+<meta name="description" content="Opta'yı ücretsiz indir. Arkadaşlarınla sesli kanallar, ekran paylaşımı, ses efektleri, bas-konuş ve moderasyon. Windows, Mac, Android ve iPhone.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%23e4e4e7%22/%3E%3Cg%20transform%3D%22translate%2860%2052%29%20scale%28.78%29%22%3E%3Cellipse%20cx%3D%22244%22%20cy%3D%22236%22%20rx%3D%22164%22%20ry%3D%22186%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2256%22/%3E%20%3Cpath%20d%3D%22M352%20392C404%20446%20400%20480%20336%20484%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%2226%22%20stroke-linecap%3D%22round%22/%3E%20%3Crect%20x%3D%22270%22%20y%3D%22462%22%20width%3D%2280%22%20height%3D%2244%22%20rx%3D%2222%22%20fill%3D%22%23000%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#060607">
+<meta property="og:title" content="Opta: arkadaşlarınla sesli sohbet">
+<meta property="og:description" content="Ücretsiz indir. Sesli kanallar, ekran paylaşımı, ses efektleri ve bas-konuş.">
+<meta property="og:image" content="/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root {
-  color-scheme: dark;
-  --bg-tertiary: #1e1f22;
-  --bg-secondary: #2b2d31;
-  --bg-primary: #313338;
-  --bg-floating: #111214;
-  --bg-modifier-hover: #35373c;
-  --bg-modifier-active: #3c3e44;
-  --bg-modifier-selected: #404249;
-  --header-primary: #f2f3f5;
-  --header-secondary: #b5bac1;
-  --text-normal: #dbdee1;
-  --text-muted: #949ba4;
-  --text-link: #00a8fc;
-  --brand: #5865f2;
-  --brand-hover: #4752c4;
-  --green: #23a55a;
-  --green-bright: #3ba55c;
-  --red: #da373c;
-  --red-hover: #a1282c;
-  --yellow: #f0b232;
-  --border-subtle: #3f4147;
-  --user-bar: #232428;
-}
-* { box-sizing: border-box; min-width: 0; }
-html, body { height: 100%; margin: 0; background: var(--bg-tertiary); color: var(--text-normal); font: 15px/1.45 'Inter', system-ui, -apple-system, sans-serif; overflow: hidden; }
-button { font: inherit; color: inherit; cursor: pointer; border: 0; border-radius: 6px; background: var(--bg-modifier-hover); transition: background .15s, color .15s, transform .08s; }
-button:hover:not(:disabled) { background: var(--bg-modifier-active); }
-button:disabled { opacity: .6; cursor: not-allowed; }
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-input, select { font: inherit; color: var(--header-primary); background: var(--bg-tertiary); border: 1px solid #1a1b1e; border-radius: 6px; padding: 10px 12px; width: 100%; }
-.btn-brand { background: var(--brand); color: #fff; font-weight: 600; }
-.btn-brand:hover:not(:disabled) { background: var(--brand-hover); }
-.btn-danger { background: var(--red); color: #fff; font-weight: 600; }
-.btn-danger:hover:not(:disabled) { background: var(--red-hover); }
-.btn-sm { padding: 5px 9px; font-size: 12px; font-weight: 600; }
-svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.hide { display: none !important; }
-.note { color: var(--text-muted); font-size: 13px; margin: 0; }
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #1a1b1e; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #111214; }
-
-/* JOIN SCREEN */
-#join { height: 100dvh; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 50% 20%, #3b428033, transparent 60%), var(--bg-tertiary); }
-.hero { width: 100%; max-width: 420px; background: var(--bg-primary); padding: 32px; border-radius: 8px; box-shadow: 0 8px 24px #00000066; text-align: center; }
-.hero-logo { width: 56px; height: 56px; border-radius: 16px; background: var(--brand); color: #fff; display: grid; place-items: center; margin: 0 auto 14px; font-weight: 700; font-size: 26px; box-shadow: 0 4px 14px #5865f266; }
-.hero h1 { font-size: 24px; color: var(--header-primary); margin: 0 0 6px; font-weight: 700; }
-.hero > p { color: var(--header-secondary); margin: 0 0 24px; font-size: 14px; }
-#jf { display: grid; gap: 16px; text-align: start; }
-#jf label { display: grid; gap: 6px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--header-secondary); }
-#jbtn { min-height: 44px; font-size: 15px; margin-top: 4px; }
-.err { color: var(--yellow); margin: 0; min-height: 1.2em; font-size: 13px; font-weight: 500; text-align: center; }
-
-/* APP LAYOUT (DISCORD STYLE) */
-#app { height: 100dvh; display: flex; width: 100%; overflow: hidden; }
-
-/* 1. SERVER RAIL (FAR LEFT) */
-.rail { width: 72px; background: var(--bg-tertiary); display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 8px; flex: none; z-index: 4; }
-.rail-item { position: relative; width: 48px; height: 48px; border-radius: 50%; background: var(--bg-primary); color: var(--text-normal); display: grid; place-items: center; font-weight: 700; font-size: 17px; transition: border-radius .2s, background .2s, color .2s; padding: 0; }
-.rail-item:hover, .rail-item.active { border-radius: 16px; background: var(--brand); color: #fff; }
-.rail-item.active::before { content: ''; position: absolute; left: -12px; width: 4px; height: 36px; border-radius: 0 4px 4px 0; background: #fff; }
-.rail-item.green { color: var(--green); }
-.rail-item.green:hover { background: var(--green); color: #fff; }
-.rail-sep { width: 32px; height: 2px; background: var(--bg-modifier-selected); border-radius: 1px; margin: 2px 0; }
-.rail-spacer { flex: 1; }
-
-/* 2. CHANNEL SIDEBAR */
-.sidebar { width: 240px; background: var(--bg-secondary); display: flex; flex-direction: column; flex: none; z-index: 3; }
-.srv-head { height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1f2023; font-weight: 700; color: var(--header-primary); box-shadow: 0 1px 2px #0003; cursor: pointer; }
-.srv-head:hover { background: var(--bg-modifier-hover); }
-.srv-head span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ch-scroll { flex: 1; overflow-y: auto; padding: 12px 8px; display: flex; flex-direction: column; gap: 16px; }
-.cat-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); padding: 0 8px 4px; display: flex; align-items: center; justify-content: space-between; }
-.ch-btn { width: 100%; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; background: transparent; color: var(--text-muted); font-weight: 500; text-align: start; position: relative; }
-.ch-btn:hover { background: var(--bg-modifier-hover); color: var(--text-normal); }
-.ch-btn.active { background: var(--bg-modifier-selected); color: var(--header-primary); }
-.ch-btn svg.i { width: 18px; height: 18px; color: var(--text-muted); }
-.ch-btn.active svg.i { color: var(--header-primary); }
-.ch-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
-
-/* VOICE CHANNEL USER LIST IN SIDEBAR */
-.vc-users { padding-left: 24px; display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
-.vc-user { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 4px; font-size: 14px; color: var(--header-secondary); cursor: pointer; }
-.vc-user:hover { background: var(--bg-modifier-hover); color: var(--header-primary); }
-.vc-av { width: 24px; height: 24px; border-radius: 50%; background: var(--c, var(--brand)); color: #111; font-size: 11px; font-weight: 700; display: grid; place-items: center; flex: none; border: 2px solid transparent; }
-.vc-user.talk .vc-av { border-color: var(--green-bright); box-shadow: 0 0 0 2px #23a55a55; }
-.vc-user.talk span { color: var(--header-primary); font-weight: 500; }
-.vc-icons { margin-left: auto; display: flex; gap: 4px; color: var(--red); }
-.vc-icons svg { width: 14px; height: 14px; }
-.vc-live { background: var(--red); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; text-transform: uppercase; }
-
-/* VOICE STATUS PANEL (ABOVE USER BAR) */
-.vc-status { background: #1a1b1e; border-top: 1px solid #26272b; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
-.vc-status-top { display: flex; align-items: center; justify-content: space-between; }
-.vc-conn { display: flex; flex-direction: column; }
-.vc-conn b { color: var(--green-bright); font-size: 13px; display: flex; align-items: center; gap: 5px; }
-.vc-conn small { color: var(--text-muted); font-size: 12px; }
-.vc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.vc-actions button { padding: 6px 8px; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--bg-secondary); }
-.vc-actions button.on { background: var(--green); color: #fff; }
-
-/* USER DOCK (BOTTOM LEFT) */
-.user-dock { height: 54px; background: var(--user-bar); padding: 0 8px; display: flex; align-items: center; gap: 8px; flex: none; }
-.me-pill { flex: 1; display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; cursor: pointer; overflow: hidden; }
-.me-pill:hover { background: var(--bg-modifier-hover); }
-.me-av { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--c, var(--brand)); color: #111; font-weight: 700; font-size: 13px; display: grid; place-items: center; flex: none; }
-.me-av::after { content: ''; position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--green-bright); border: 2px solid var(--user-bar); }
-.me-pill.talk .me-av { box-shadow: 0 0 0 2px var(--green-bright); }
-.me-info { display: flex; flex-direction: column; overflow: hidden; }
-.me-info b { font-size: 13px; color: var(--header-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.me-info small { font-size: 11px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dock-btns { display: flex; gap: 2px; }
-.dock-btn { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; background: transparent; color: var(--header-secondary); position: relative; }
-.dock-btn:hover { background: var(--bg-modifier-hover); color: var(--header-primary); }
-.dock-btn.off { color: var(--red); }
-.sl { display: none; }
-.off .sl { display: inline; }
-
-/* 3. MAIN CONTENT AREA */
-.main-wrap { flex: 1; background: var(--bg-primary); display: flex; flex-direction: column; min-width: 0; position: relative; }
-.top-bar { height: 48px; padding: 0 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #1f2023; box-shadow: 0 1px 2px #0002; flex: none; }
-.top-bar .ch-title { font-weight: 700; color: var(--header-primary); display: flex; align-items: center; gap: 8px; font-size: 16px; }
-.top-bar .ch-topic { color: var(--text-muted); font-size: 13px; border-left: 1px solid var(--border-subtle); padding-left: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-.top-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-.top-tools button { padding: 6px 10px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; background: var(--bg-secondary); }
-#mob-menu { display: none; }
-
-/* VIEWS CONTAINER */
-.view-area { flex: 1; display: flex; min-height: 0; position: relative; }
-
-/* VOICE GRID VIEW */
-#voice-view { flex: 1; display: flex; flex-direction: column; min-height: 0; background: #111214; }
-#stage { position: relative; background: #000; height: min(56vh, 60%); flex: none; border-bottom: 1px solid #222; }
-#sv { width: 100%; height: 100%; object-fit: contain; display: block; }
-.sbar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: linear-gradient(transparent, #000d); }
-.sbar span { flex: 1; font-size: 14px; font-weight: 600; color: #fff; }
-#tiles { flex: 1; overflow-y: auto; padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; align-content: center; }
-.staged #tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; padding: 12px; gap: 10px; }
-.tile { position: relative; background: var(--bg-secondary); border: 2px solid transparent; border-radius: 12px; min-height: 150px; padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; transition: border-color .15s, background .15s; }
-.staged .tile { min-height: 100px; padding: 10px; gap: 6px; }
-.tile.peer { cursor: pointer; }
-.tile.peer:hover { background: var(--bg-modifier-hover); }
-.tile.talk { border-color: var(--green-bright); box-shadow: inset 0 0 20px #23a55a22; }
-.av { width: 72px; height: 72px; border-radius: 50%; background: var(--c, var(--brand)); color: #111; display: grid; place-items: center; font-weight: 700; font-size: 26px; }
-.staged .av { width: 46px; height: 46px; font-size: 17px; }
-.tile-foot { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none; }
-.nm-tag { background: #111214cc; color: #fff; font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bd { display: flex; gap: 4px; }
-.bd span { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: #111214cc; color: var(--text-normal); }
-.bd .m { background: var(--red); color: #fff; }
-.bd .s { background: var(--green); color: #fff; }
-.fl { position: absolute; bottom: 42%; font-size: 36px; pointer-events: none; animation: up 1.6s ease-out forwards; z-index: 5; }
-@keyframes up { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; transform: translateY(-10px) scale(1.2); } 100% { transform: translateY(-120px) scale(1); opacity: 0; } }
-
-/* VOICE BOTTOM CONTROLS */
-.vc-bar { background: #111214; padding: 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; border-top: 1px solid #1f2023; }
-#reacts { display: flex; gap: 6px; background: var(--bg-secondary); padding: 4px 8px; border-radius: 999px; }
-#reacts button { font-size: 19px; padding: 4px 8px; background: transparent; border-radius: 999px; }
-#reacts button:hover { background: var(--bg-modifier-hover); transform: scale(1.15); }
-.vc-pills { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.vc-pill { width: 48px; height: 48px; border-radius: 50%; background: var(--bg-secondary); color: var(--header-primary); display: grid; place-items: center; padding: 0; }
-.vc-pill:hover { background: var(--bg-modifier-active); }
-.vc-pill.off { background: #fff; color: #111; }
-.vc-pill.on { background: var(--green); color: #fff; }
-.vc-pill.hangup { background: var(--red); color: #fff; width: 56px; border-radius: 24px; }
-.vc-pill.hangup:hover { background: var(--red-hover); }
-
-/* TEXT CHAT VIEW (DISCORD MESSAGE STREAM) */
-#chat-view { flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--bg-primary); }
-#msgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.d-msg { display: flex; gap: 14px; padding: 4px 8px; border-radius: 6px; }
-.d-msg:hover { background: #2e3035; }
-.d-av { width: 40px; height: 40px; border-radius: 50%; background: var(--c, var(--brand)); color: #111; font-weight: 700; font-size: 15px; display: grid; place-items: center; flex: none; margin-top: 2px; }
-.d-body { flex: 1; min-width: 0; }
-.d-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
-.d-head b { font-size: 15px; font-weight: 600; }
-.d-time { font-size: 12px; color: var(--text-muted); }
-.d-text { color: var(--text-normal); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
-.sys { color: var(--text-muted); font-size: 13px; display: flex; align-items: center; gap: 8px; padding: 4px 12px; }
-.sys::before { content: '→'; color: var(--green-bright); font-weight: 700; }
-#cf { padding: 0 16px 16px; }
-.chat-box { background: #383a40; border-radius: 8px; padding: 4px 10px; display: flex; align-items: center; gap: 8px; }
-.chat-box input { background: transparent; border: 0; padding: 10px 4px; flex: 1; }
-.chat-box input:focus-visible { outline: none; }
-.chat-box button { padding: 6px 12px; font-size: 13px; font-weight: 600; }
-
-/* 4. RIGHT MEMBER LIST */
-.members { width: 240px; background: var(--bg-secondary); border-left: 1px solid #1f2023; padding: 16px 8px; overflow-y: auto; flex: none; display: flex; flex-direction: column; gap: 16px; }
-.mem-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
-.mem-row:hover { background: var(--bg-modifier-hover); }
-.mem-av { position: relative; width: 32px; height: 32px; border-radius: 50%; background: var(--c, var(--brand)); color: #111; font-weight: 700; font-size: 13px; display: grid; place-items: center; flex: none; }
-.mem-av::after { content: ''; position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--green-bright); border: 2px solid var(--bg-secondary); }
-.mem-info { flex: 1; overflow: hidden; }
-.mem-info b { display: block; font-size: 14px; font-weight: 500; color: var(--header-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mem-row:hover .mem-info b { color: var(--header-primary); }
-.mem-info small { display: block; font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* POPUPS & MODALS */
-.pop { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(400px, calc(100% - 24px)); background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 20px; z-index: 20; box-shadow: 0 8px 32px #000a; }
-.pop h3 { margin: 0 0 12px; font-size: 18px; color: var(--header-primary); }
-.fxg { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
-.fxg button { background: var(--bg-secondary); padding: 8px; font-size: 13px; font-weight: 500; }
-.fxg button[aria-pressed=true] { background: var(--brand); color: #fff; }
-.chk { display: flex; gap: 10px; align-items: center; margin-top: 12px; font-size: 14px; cursor: pointer; }
-.chk input { width: 18px; height: 18px; accent-color: var(--brand); flex: none; padding: 0; }
-.chk small { display: block; color: var(--text-muted); font-size: 12px; }
-.rng { display: grid; gap: 6px; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--header-secondary); }
-.rng div { display: flex; justify-content: space-between; }
-input[type=range] { padding: 0; height: 24px; border: 0; background: transparent; accent-color: var(--brand); }
-.modal { position: fixed; inset: 0; background: #000b; display: grid; place-items: center; z-index: 30; padding: 16px; }
-.wbox { background: var(--bg-primary); border-radius: 8px; padding: 24px; width: min(440px, 100%); text-align: center; max-height: 100%; overflow-y: auto; box-shadow: 0 12px 36px #000c; }
-.wbox.admin-box { width: min(680px, 100%); text-align: start; }
-.wbox h2 { margin: 0 0 6px; font-size: 20px; color: var(--header-primary); }
-.wbox > p { margin: 0 0 14px; color: var(--header-secondary); font-size: 14px; }
-.wrap { position: relative; width: min(300px, 72vw); aspect-ratio: 1; margin: 0 auto; }
-#wc { width: 100%; height: 100%; display: block; }
-.ptr { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 24px solid #fff; }
-#wres { min-height: 76px; margin: 14px 0; padding: 12px; border-radius: 6px; background: var(--bg-secondary); display: grid; place-items: center; font-size: 15px; }
-#wres em { font-style: normal; color: var(--green-bright); font-weight: 700; }
-.wbtn { display: flex; gap: 8px; margin-top: 12px; }
-.wbtn button { flex: 1; padding: 10px; font-weight: 600; }
-
-/* ADMIN PANEL STYLES */
-.admin-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-.stat-card { background: var(--bg-secondary); padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border-subtle); }
-.stat-card small { display: block; color: var(--text-muted); font-size: 12px; }
-.stat-card b { font-size: 18px; color: var(--header-primary); }
-.room-table-wrap { max-height: 300px; overflow: auto; border: 1px solid var(--border-subtle); border-radius: 6px; background: var(--bg-secondary); }
-table.room-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
-table.room-tbl th, table.room-tbl td { padding: 9px 10px; border-bottom: 1px solid #1f2023; text-align: start; }
-table.room-tbl th { background: var(--bg-tertiary); color: var(--header-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; position: sticky; top: 0; }
-.badge-live { background: #23a55a2b; color: var(--green-bright); padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-.badge-idle { background: #949ba422; color: var(--text-muted); padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-.row-acts { display: flex; gap: 6px; flex-wrap: wrap; }
-
-#tap { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 25; padding: 10px 18px; }
-#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--bg-floating); color: #fff; padding: 10px 16px; border-radius: 6px; z-index: 40; font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .2s; box-shadow: 0 4px 16px #0009; }
-#toast.show { opacity: 1; }
-
-@media (max-width: 960px) {
-  .members { display: none; }
-}
-@media (max-width: 720px) {
-  .rail { display: none; }
-  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); transition: transform .2s; box-shadow: 8px 0 24px #0009; }
-  .sidebar.open { transform: translateX(0); }
-  #mob-menu { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; }
-  .admin-stats { grid-template-columns: 1fr; }
-}
+:root{color-scheme:dark;--ring:0 0 0 1px oklch(1 0 0 / 0.08);--ring-hover:0 0 0 1px oklch(1 0 0 / 0.13);--bg:#060607;--side:#0b0b0d;--panel:#0f0f12;--p2:#16161a;--line:#1c1c21;--ink:#e4e4e7;--mute:#8a8a93;--ok:#3ddc97}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:12px;font:500 17px Rubik,system-ui,sans-serif;text-decoration:none;cursor:pointer;border:1px solid transparent;box-shadow:var(--ring);background:var(--p2);color:var(--ink);-webkit-tap-highlight-color:transparent;transition-property:box-shadow,background-color;transition-duration:150ms;transition-timing-function:ease-out}
+.btn:has(svg){padding-inline-start:22px}
+@media (hover:hover){.btn:hover{box-shadow:var(--ring-hover)}.btn.w:hover{background:#fff}.nav nav a:hover{color:var(--ink)}}
+.btn.w{background:var(--ink);color:var(--bg);box-shadow:none}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i *{vector-effect:non-scaling-stroke}
+.btn svg.i{stroke-width:2}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
-<!-- JOIN VIEW -->
-<main id="join">
-  <section class="hero">
-    <div class="hero-logo">O</div>
-    <h1>Opta'ya Hoş Geldin</h1>
-    <p>Arkadaşlarınla sunucusuz sesli ve yazılı sohbet odası.</p>
-    <form id="jf" novalidate>
-      <label>Kullanıcı Adı <input id="nm" maxlength="20" autocomplete="nickname" placeholder="ör. Emre"></label>
-      <label>Sunucu / Oda Kodu <input id="rm" maxlength="30" autocapitalize="off" spellcheck="false"></label>
-      <button type="submit" class="btn-brand" id="jbtn">Sunucuya Katıl</button>
-      <p class="err" id="jerr" role="alert"></p>
-    </form>
-  </section>
+<style>
+.nav{position:sticky;top:0;z-index:5;background:#060607e6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:20px}
+.brand svg{width:34px;height:34px}
+.nav nav{display:flex;gap:22px;margin-left:auto;font-size:15px;color:var(--mute)}
+.nav nav a{text-decoration:none}
+.nav .btn{min-height:42px;padding:0 16px;font-size:15px}
+@media(max-width:760px){.nav nav{display:none}.nav .btn{margin-left:auto}}
+</style>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="/"><svg class="lg" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#e4e4e7"/><g transform="translate(60 52) scale(.78)"><ellipse cx="244" cy="236" rx="164" ry="186" fill="none" stroke="#000" stroke-width="56"/>
+  <path d="M352 392C404 446 400 480 336 484" fill="none" stroke="#000" stroke-width="26" stroke-linecap="round"/>
+  <rect x="270" y="462" width="80" height="44" rx="22" fill="#000"/></g></svg>Opta</a>
+  <nav aria-label="Sayfa"><a href="#ozellikler">Özellikler</a><a href="#kurulum">Kurulum</a><a href="#sss">Sorular</a></nav>
+  <a class="btn w" href="#indir" data-dl>İndir</a>
+</div></header>
+
+<style>
+.hero{padding:64px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:center}
+.hero h1{font-size:clamp(40px,6vw,64px);line-height:1.04;letter-spacing:-.025em;margin:0 0 18px;font-weight:700}
+.hero p.lead{font-size:clamp(18px,2vw,21px);color:var(--mute);margin:0 0 28px;max-width:30em}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.meta{margin-top:18px;color:var(--mute);font-size:15px;display:flex;flex-wrap:wrap;gap:6px 16px}
+.meta span{display:inline-flex;align-items:center;gap:6px}.meta svg{width:16px;height:16px;color:var(--ok)}
+.sd .c svg{stroke-width:1.5}
+#dlstate{margin-top:14px;font-size:15px;color:var(--ok);min-height:1.4em}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero{padding-top:40px}}
+/* uygulama önizlemesi */
+.win{border:1px solid transparent;border-radius:16px;overflow:hidden;background:var(--bg);box-shadow:var(--ring),0 40px 80px #000a;font-size:14px}
+.tb{display:flex;gap:6px;align-items:center;padding:10px 12px;background:var(--side);border-bottom:1px solid var(--line)}
+.tb i{width:11px;height:11px;border-radius:50%;background:#2a2a30}.tb b{margin-left:8px;font-weight:500;color:var(--mute);font-size:13px}
+.app{display:grid;grid-template-columns:180px minmax(0,1fr);height:380px}
+.sd{background:var(--side);border-right:1px solid var(--line);padding:10px 8px}
+.sd .h{font-weight:700;padding:4px 8px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.sd .c{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:7px;color:var(--mute)}
+.sd .c.cur{background:var(--p2);color:var(--ink)}
+.sd .c svg{width:15px;height:15px}
+.sd ul{list-style:none;margin:2px 0 6px;padding:0 0 0 20px}
+.sd li{display:flex;align-items:center;gap:7px;padding:3px 6px;font-size:13px}
+.av{width:22px;height:22px;border-radius:50%;background:var(--c);color:#060607;display:grid;place-items:center;font-size:10px;font-weight:700;flex:none}
+.talk .av{box-shadow:0 0 0 2px var(--side),0 0 0 4px var(--ok)}
+.tg{font-size:10px;padding:0 5px;border-radius:4px;background:var(--p2);color:#e8c56b;margin-left:auto}
+.mn{display:flex;flex-direction:column}
+.mh{padding:10px 14px;border-bottom:1px solid var(--line);font-weight:500;display:flex;gap:8px;align-items:center}
+.mh span{color:var(--mute);font-weight:400;font-size:13px}
+.stage{margin:12px 14px 0;border-radius:10px;height:150px;background:linear-gradient(135deg,#1b2230,#2b1f2a 60%,#1d2a24);position:relative;overflow:hidden}
+.stage::after{content:"Mert ekranını paylaşıyor";position:absolute;left:10px;bottom:8px;font-size:12px;color:#fff;background:#0009;padding:2px 8px;border-radius:6px}
+.stage .b1{position:absolute;left:12%;top:18%;width:45%;height:12px;border-radius:6px;background:#ffffff26}
+.stage .b2{position:absolute;left:12%;top:34%;width:30%;height:12px;border-radius:6px;background:#ffffff1a}
+.stage .b3{position:absolute;right:10%;top:16%;width:26%;height:58%;border-radius:8px;background:#3ddc9733}
+.ms{padding:10px 14px;display:grid;gap:10px;flex:1;align-content:start}
+.m{display:flex;gap:8px}.m .av{width:26px;height:26px}.m b{font-weight:500;font-size:13px;display:block}.m p{margin:0;font-size:13px;color:#c9c9cf}
+.in{margin:0 14px 12px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;color:var(--mute);font-size:13px;background:var(--p2)}
+@media(max-width:520px){.sd .tg{display:none}.app{grid-template-columns:120px minmax(0,1fr);height:330px}.sd li span.n{max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stage{height:110px}}
+</style>
+<main>
+<section class="hero" id="indir">
+  <div class="wrap">
+    <div>
+      <h1>Arkadaşlarınla sesli sohbet, tek tıkla.</h1>
+      <p class="lead">Opta ücretsiz bir sesli sohbet uygulaması: kanallar aç, ekranını paylaş, sesini sincaba çevir, odanı kendin yönet.</p>
+      <div class="cta">
+        <button class="btn w" id="dl" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="dllabel">Opta'yı indir</span></button>
+        <a class="btn" href="/app/">Tarayıcıda aç</a>
+      </div>
+      <p id="dlstate" role="status"></p>
+      <div class="meta">
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>Ücretsiz</span>
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>Windows, Mac, Android, iPhone</span>
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>Kendiliğinden güncellenir</span>
+      </div>
+    </div>
+    <div class="win" aria-label="Opta uygulamasının görünümü" role="img">
+      <div class="tb"><i></i><i></i><i></i><b>Opta</b></div>
+      <div class="app">
+        <div class="sd">
+          <div class="h">Kanka grubu</div>
+          <div class="c cur"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/></svg>Genel</div>
+          <ul>
+            <li class="talk" style="--c:#8fb0ff"><span class="av">M</span><span class="n">Mert</span><span class="tg">Sahip</span></li>
+            <li style="--c:#7ddcb5"><span class="av">E</span><span class="n">Elif</span></li>
+            <li class="talk" style="--c:#e8c56b"><span class="av">C</span><span class="n">Can</span></li>
+          </ul>
+          <div class="c"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/></svg>Oyun</div>
+          <ul><li style="--c:#f08a8d"><span class="av">D</span><span class="n">Deniz</span></li></ul>
+          <div class="c"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/></svg>Ders çalışma</div>
+        </div>
+        <div class="mn">
+          <div class="mh">Genel <span>3 kişi sesli</span></div>
+          <div class="stage"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+          <div class="ms">
+            <div class="m" style="--c:#7ddcb5"><span class="av">E</span><div><b>Elif</b><p>Can sincap efektini kapat lütfen 😂</p></div></div>
+            <div class="m" style="--c:#e8c56b"><span class="av">C</span><div><b>Can</b><p>Asla.</p></div></div>
+          </div>
+          <div class="in">Mesaj yaz…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sec{padding:72px 0;border-top:1px solid var(--line)}
+.sec h2{font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
+.sec .sub{color:var(--mute);margin:0 0 36px;max-width:36em}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+.f{background:var(--panel);border:1px solid transparent;box-shadow:var(--ring);border-radius:16px;padding:22px}
+.f svg{width:28px;height:28px;color:var(--ok);margin-bottom:12px;stroke-width:2.5}
+.f h3{margin:0 0 6px;font-size:19px}
+.f p{margin:0;color:var(--mute);font-size:16px}
+</style>
+<section class="sec" id="ozellikler"><div class="wrap">
+  <h2>Grubun için gereken her şey</h2>
+  <p class="sub">Opta'da reklam yok, hesap açmak için e-posta istemiyor. Bir oda kodu seçip linki arkadaşlarına gönderiyorsun.</p>
+  <div class="grid">
+    <div class="f"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><h3>Sesli kanallar</h3><p>Odanda istediğin kadar kanal aç, adlarını kendin ver. Kim hangi kanalda, soldan görürsün.</p></div>
+    <div class="f"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><h3>Ekran paylaşımı</h3><p>Ekranını ya da tek bir pencereyi sesiyle birlikte kanaldakilere göster.</p></div>
+    <div class="f"><svg class="i" viewBox="0 0 24 24"><path d="M4 20 15 9M14 3l1 2.5 2.5 1-2.5 1L14 10l-1-2.5L10.5 6.5 13 5.5z"/></svg><h3>13 ses efekti</h3><p>Robot, sincap, dev, hayalet, megafon, su altı, stadyum ve dahası. Canlı, konuşurken.</p></div>
+    <div class="f"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><h3>Bas-konuş</h3><p>İstersen sadece tuşa basılı tutarken konuş. Tuşu sen seçersin.</p></div>
+    <div class="f"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><h3>Moderasyon</h3><p>Oda sahibi ve moderatörler susturabilir, kanal değiştirebilir, atabilir ve yasaklayabilir. Odaya şifre de konabilir.</p></div>
+    <div class="f"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg><h3>Gürültü temizleme</h3><p>Fan, klavye ve uğultu arkadaşlarına gitmez. Konuşmadığında mikrofon kendiliğinden kapanır.</p></div>
+  </div>
+</div></section>
+
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{font:500 16px Rubik,system-ui,sans-serif;color:var(--mute);background:var(--panel);border:1px solid transparent;box-shadow:var(--ring);border-radius:10px;-webkit-tap-highlight-color:transparent;min-height:44px;padding:0 16px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:none}
+@media (hover:hover){.tabs button:not([aria-selected=true]):hover{color:var(--ink);box-shadow:var(--ring-hover)}}
+.tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s;max-width:760px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;background:var(--panel);border:1px solid transparent;box-shadow:var(--ring);border-radius:14px;padding:16px}
+.steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--p2);display:grid;place-items:center;font-weight:700}
+.steps b{display:block}.steps span{color:var(--mute);font-size:16px}
+</style>
+<section class="sec" id="kurulum"><div class="wrap">
+  <h2>Nasıl kurulur?</h2>
+  <p class="sub">Opta, tarayıcın üzerinden normal bir uygulama gibi kurulur: masaüstünde ve başlat menüsünde kendi simgesi olur, kendi penceresinde açılır.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <ol class="steps" id="steps"></ol>
+</div></section>
+
+<style>
+.faq{max-width:820px;display:grid;gap:10px}
+details{background:var(--panel);border:1px solid transparent;box-shadow:var(--ring);border-radius:14px;padding:0 18px}
+summary{cursor:pointer;font-weight:500;font-size:18px;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--mute);font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+summary:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+details p{margin:0 0 16px;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--mute);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+footer .brand{font-size:17px;color:var(--ink)}footer .brand svg{width:26px;height:26px}
+</style>
+<section class="sec" id="sss"><div class="wrap">
+  <h2>Sık sorulanlar</h2>
+  <div class="faq">
+    <details><summary>Opta ücretsiz mi?</summary><p>Evet. İndirmek, oda açmak ve kullanmak ücretsiz.</p></details>
+    <details><summary>Neden bir kurulum dosyası (.exe) değil?</summary><p>Opta, Chrome ve Edge'in uygulama kurma özelliğiyle kuruluyor. Bu yöntem Windows'un "Akıllı Uygulama Denetimi" ve SmartScreen uyarılarına takılmıyor ve Opta yeni bir sürüm çıktığında kendiliğinden güncelleniyor.</p></details>
+    <details><summary>Opera ya da Firefox kullanıyorum, ne yapmalıyım?</summary><p>Opta bu tarayıcılarda da çalışır: "Tarayıcıda aç"a basman yeterli. Ayrı bir uygulama olarak kurmak istersen sayfayı Chrome ya da Edge ile aç ve "Opta'yı indir"e bas.</p></details>
+    <details><summary>Hesap açmam gerekiyor mu?</summary><p>İlk açılışta bir kullanıcı adı seçiyorsun, istersen profil fotoğrafı ekliyorsun. E-posta ya da telefon numarası istenmiyor. Hesabın kendi cihazında saklanıyor; başka cihaza geçerken Hesabım sayfasındaki yedek kodunu kullanabilirsin.</p></details>
+    <details><summary>Arkadaşlarım odama nasıl girer?</summary><p>Odaya girince sol üstteki davet düğmesine bas ve linki gönder. Arkadaşın linki açınca aynı odaya gelir. Oda şifreliyse şifreyi de söyle.</p></details>
+    <details><summary>Bazı arkadaşlarım odaya bağlanamıyor, neden?</summary><p>Opta, kişileri birbirine doğrudan bağlar. Bazı mobil veri ve okul/iş ağları buna izin vermeyebilir. Farklı bir ağ (Wi-Fi ya da mobil veri) denemek çoğunlukla sorunu çözer.</p></details>
+  </div>
+</div></section>
 </main>
+<footer><div class="wrap">
+  <a class="brand" href="/"><svg class="lg" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#e4e4e7"/><g transform="translate(60 52) scale(.78)"><ellipse cx="244" cy="236" rx="164" ry="186" fill="none" stroke="#000" stroke-width="56"/>
+  <path d="M352 392C404 446 400 480 336 484" fill="none" stroke="#000" stroke-width="26" stroke-linecap="round"/>
+  <rect x="270" y="462" width="80" height="44" rx="22" fill="#000"/></g></svg>Opta</a>
+  <span>Emirhan Yılmaz tarafından yapıldı.</span>
+  <a href="/app/">Tarayıcıda aç</a>
+</div></footer>
 
-<!-- DISCORD APP SHELL -->
-<div id="app" class="hide">
-  <!-- 1. SERVER RAIL -->
-  <nav class="rail" aria-label="Sunucular">
-    <button class="rail-item active" id="rail-srv" title="Aktif Oda">O</button>
-    <div class="rail-sep"></div>
-    <button class="rail-item green" id="rail-invite" title="Davet Linkini Kopyala"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button class="rail-item" id="rail-wheel" title="Doğruluk mu Cesaret mi Çarkı"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></button>
-    <div class="rail-spacer"></div>
-    <button class="rail-item" id="rail-admin" title="Admin Paneli"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></button>
-  </nav>
-
-  <!-- 2. CHANNEL SIDEBAR -->
-  <aside class="sidebar" id="sidebar">
-    <div class="srv-head" id="copy-head" title="Davet linkini kopyala">
-      <span id="rname">oda</span>
-      <svg class="i" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
-    </div>
-
-    <div class="ch-scroll">
-      <div>
-        <div class="cat-title"><span>Metin Kanalları</span></div>
-        <button class="ch-btn" id="nav-text">
-          <svg class="i" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>
-          <span>genel-sohbet</span>
-          <span class="ch-badge hide" id="unr">0</span>
-        </button>
-      </div>
-
-      <div>
-        <div class="cat-title"><span>Ses Kanalları</span></div>
-        <button class="ch-btn active" id="nav-voice">
-          <svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          <span>Genel Ses</span>
-        </button>
-        <div class="vc-users" id="vc-list"></div>
-      </div>
-
-      <div>
-        <div class="cat-title"><span>Etkinlikler</span></div>
-        <button class="ch-btn" id="side-wheel">
-          <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
-          <span>Çark Çevir</span>
-        </button>
-        <button class="ch-btn" id="side-admin">
-          <svg class="i" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>Admin Paneli</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- VOICE CONNECTION PANEL -->
-    <div class="vc-status">
-      <div class="vc-status-top">
-        <div class="vc-conn">
-          <b><svg class="i" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg> Ses Bağlandı</b>
-          <small id="rstat">Genel Ses / P2P</small>
-        </div>
-        <button class="dock-btn" id="leave" title="Bağlantıyı Kes"><svg class="i" viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg></button>
-      </div>
-      <div class="vc-actions">
-        <button id="bscr"><svg class="i" style="width:15px;height:15px" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg> Ekran</button>
-        <button id="bfx"><svg class="i" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg> Ses Efekti</button>
-      </div>
-    </div>
-
-    <!-- USER DOCK -->
-    <div class="user-dock">
-      <div class="me-pill" id="me-dock" title="Ses ayarları">
-        <div class="me-av" id="me-av">?</div>
-        <div class="me-info">
-          <b id="me-nm">Kullanıcı</b>
-          <small id="me-sub">Çevrimiçi</small>
-        </div>
-      </div>
-      <div class="dock-btns">
-        <button class="dock-btn" id="bmic" aria-pressed="false" title="Sustur (M)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="sl" d="M3 3l18 18"/></svg></button>
-        <button class="dock-btn" id="bdeaf" aria-pressed="false" title="Sağırlaştır"><svg class="i" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/><path class="sl" d="M3 3l18 18"/></svg></button>
-        <button class="dock-btn" id="bset" title="Ses Ayarları"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-      </div>
-    </div>
-  </aside>
-
-  <!-- 3. MAIN CONTENT -->
-  <div class="main-wrap">
-    <header class="top-bar">
-      <button id="mob-menu" aria-label="Menü"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg></button>
-      <div class="ch-title" id="top-title">
-        <svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-        <span>Genel Ses</span>
-      </div>
-      <div class="ch-topic" id="top-topic">Sesli sohbet, ekran paylaşımı ve etkinlikler</div>
-      <div class="top-tools">
-        <button id="copy"><svg class="i" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Davet Et</button>
-      </div>
-    </header>
-
-    <div class="view-area">
-      <!-- VOICE STAGE & TILES -->
-      <section id="voice-view">
-        <div id="stage" class="hide">
-          <video id="sv" autoplay playsinline></video>
-          <div class="sbar"><span id="slab"></span><button id="sfull">Tam Ekran</button></div>
-        </div>
-        <div id="tiles"></div>
-        <div class="vc-bar">
-          <div id="reacts" aria-label="Tepkiler"></div>
-          <div class="vc-pills">
-            <button class="vc-pill" id="pmic" title="Mikrofon (M)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="sl" d="M3 3l18 18"/></svg></button>
-            <button class="vc-pill" id="pscr" title="Ekran Paylaş"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
-            <button class="vc-pill" id="pfx" title="Ses Efektleri ve Gürültü Engelleme"><svg class="i" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/></svg></button>
-            <button class="vc-pill" id="pchat" title="Metin Kanalına Geç"><svg class="i" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
-            <button class="vc-pill hangup" id="pleave" title="Odadan Ayrıl"><svg class="i" viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg></button>
-          </div>
-        </div>
-      </section>
-
-      <!-- TEXT CHAT VIEW -->
-      <section id="chat-view" class="hide">
-        <div id="msgs" aria-live="polite"></div>
-        <form id="cf">
-          <div class="chat-box">
-            <input id="ci" placeholder="#genel-sohbet kanalına mesaj gönder..." maxlength="500" autocomplete="off">
-            <button class="btn-brand">Gönder</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- 4. RIGHT MEMBER LIST -->
-      <aside class="members" aria-label="Üyeler">
-        <div>
-          <div class="cat-title"><span>Çevrimiçi — <span id="rcount">1</span></span></div>
-          <div id="mem-list"></div>
-        </div>
-      </aside>
-    </div>
-  </div>
-</div>
-
-<!-- POPUPS & MODALS -->
-<div id="volpop" class="pop hide" role="dialog" aria-label="Kullanıcı Sesi">
-  <h3 id="vpn">Kullanıcı</h3>
-  <label class="rng"><div><span>Kullanıcı Ses Düzeyi</span><output id="vpo">100%</output></div><input type="range" id="vp" min="0" max="200" step="5" value="100"></label>
-  <div class="wbtn"><button id="volclose">Kapat</button></div>
-</div>
-
-<div id="fxpop" class="pop hide" role="dialog" aria-label="Ses Ayarları">
-  <h3>Ses ve Gürültü Ayarları</h3>
-  <div class="fxg" id="fxg"></div>
-  <label class="chk"><input type="checkbox" id="clean" checked><span>Krisp Tarzı Gürültü Engelleme<small>Klavye, fan ve dip gürültüsünü keser</small></span></label>
-  <label class="rng"><div><span>Genel Çıkış Sesi (Arkadaşlar & Yayın)</span><output id="vmo">100%</output></div><input type="range" id="vm" min="0" max="200" step="5" value="100"></label>
-  <label class="chk"><input type="checkbox" id="mon"><span>Mikrofonu Dinle (Loopback)<small>Kendi sesini ve efektini test et (kulaklık önerilir)</small></span></label>
-  <div class="wbtn"><button class="btn-brand" id="fxclose">Tamam</button></div>
-</div>
-
-<div id="wheel" class="modal hide" role="dialog" aria-label="Çark">
-  <div class="wbox">
-    <h2>Doğruluk mu Cesaret mi?</h2>
-    <p>Çark odadaki herkeste eşzamanlı döner.</p>
-    <div class="wrap"><canvas id="wc" width="640" height="640"></canvas><div class="ptr"></div></div>
-    <div id="wres">Çevir ve şanslı kişiyi gör.</div>
-    <div class="wbtn"><button id="wspin" class="btn-brand">Çarkı Çevir</button><button id="wclose">Kapat</button></div>
-  </div>
-</div>
-
-<!-- ADMIN PANEL MODAL -->
-<div id="admin-modal" class="modal hide" role="dialog" aria-label="Admin Paneli">
-  <div class="wbox admin-box">
-    <!-- ADMIN LOGIN -->
-    <div id="admin-login">
-      <div class="admin-top">
-        <h2>Admin Paneli Girişi</h2>
-        <button type="button" id="admin-close-1">Kapat</button>
-      </div>
-      <p>Oluşturulan odaları görüntülemek ve yönetmek için admin şifresini gir.</p>
-      <form id="admin-lf" style="display:grid;gap:12px">
-        <label style="display:grid;gap:6px;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--header-secondary)">
-          Admin Şifresi
-          <input id="admin-pw" type="password" autocomplete="current-password" placeholder="Şifre girin (varsayılan: opta123)">
-        </label>
-        <div class="wbtn" style="margin-top:4px">
-          <button type="submit" class="btn-brand">Giriş Yap</button>
-        </div>
-        <p class="err" id="admin-err" role="alert"></p>
-      </form>
-    </div>
-
-    <!-- ADMIN DASHBOARD -->
-    <div id="admin-dash" class="hide">
-      <div class="admin-top">
-        <div>
-          <h2 style="margin:0">Oluşturulan Odalar</h2>
-          <p class="note">Bu tarayıcıda oluşturulan ve bağlanılan odaların listesi</p>
-        </div>
-        <div style="display:flex;gap:8px">
-          <button type="button" id="admin-lock" class="btn-sm">Kilitle</button>
-          <button type="button" id="admin-close-2" class="btn-sm">Kapat</button>
-        </div>
-      </div>
-
-      <div class="admin-stats">
-        <div class="stat-card"><small>Toplam Oda</small><b id="adm-total">0</b></div>
-        <div class="stat-card"><small>Aktif Oda</small><b id="adm-active">0</b></div>
-        <div class="stat-card"><small>Aktif Odadaki Kişi</small><b id="adm-users">0</b></div>
-      </div>
-
-      <div class="room-table-wrap">
-        <table class="room-tbl">
-          <thead>
-            <tr>
-              <th>Oda Kodu</th>
-              <th>Kuran / Son Kişi</th>
-              <th>Kişi Sayısı</th>
-              <th>Durum</th>
-              <th>Tarih</th>
-              <th>İşlem</th>
-            </tr>
-          </thead>
-          <tbody id="adm-tbody"></tbody>
-        </table>
-      </div>
-
-      <div class="wbtn" style="margin-top:14px">
-        <button type="button" id="adm-clear" class="btn-danger">Tüm Oda Kayıtlarını Sil</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<button id="tap" class="btn-brand hide">Sesi Etkinleştirmek İçin Dokun</button>
-<div id="toast" role="status"></div>
-
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
-const PFX='opta-v1-';
-const ADMIN_PASS='opta123';
-const COLORS=['#5865f2','#3ba55c','#faa61a','#eb459e','#00a8fc','#ed4245'];
-const REACTS=['😂','🔥','👏','❤️','😮','🎉','💀','🤡'];
-const FXN={normal:'Normal',robot:'Robot',uzayli:'Uzaylı',telsiz:'Telsiz',magara:'Mağara'};
-const TRUTH=['Telefonunda en son neyi arattın?','Bu odadaki en komik kişi kim?','Gizlice sevdiğin utanç verici şarkı hangisi?','Hiç birine yanlış isimle seslendin mi? Anlat.','Hayalindeki süper güç ne olurdu?','Bu gruptan biriyle ıssız adaya düşsen kimi seçerdin?','Yediğin en kötü yemek neydi?','Çocukken inandığın en saçma şey neydi?','Şu an tarayıcında hangi sekmeler açık?','En son kime mesaj attın ve ne yazdın?'];
-const DARE=['Bir sonraki tura kadar robot filtresiyle konuş.','En sevdiğin şarkının nakaratını mırıldan.','30 saniye boyunca sadece kafiyeli konuş.','Bir hayvan taklidi yap, diğerleri bilsin.','Sonraki mesajını TAMAMEN BÜYÜK HARFLE yaz.','Odadaki birine abartılı bir iltifat et.','10 saniye boyunca maç spikeri gibi anlatım yap.','Bir şarkıyı sadece "la la" ile söyle, diğerleri bilsin.','Bir sonraki tura kadar her cümleye "kanka" diye başla.','Odadaki birinin sesini taklit et.'];
+// Eski davet linkleri (site.com/#oda) uygulamaya yönlensin
+const toApp=()=>{if(location.hash.length>1&&!/^#(indir|ozellikler|kurulum|sss)$/.test(location.hash))location.replace('/app/'+location.hash)};toApp();addEventListener('hashchange',toApp);
 
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
-const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
-const initials=n=>(n||'?').trim().split(/\s+/).slice(0,2).map(w=>[...w][0]||'').join('').toLocaleUpperCase('tr')||'?';
-const rnd=n=>Math.floor(Math.random()*n);
-const nowTime=()=>new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-const nowDate=()=>new Date().toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-const clean=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30).replace(/-+$/,'');
-const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ua=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+const isAndroid=/Android/.test(ua);
+const isOpera=/OPR\/|Opera/.test(ua),isFirefox=/Firefox\//.test(ua),isEdge=/Edg\//.test(ua);
+const isSafari=/Safari\//.test(ua)&&!/Chrome\/|Chromium\/|Edg\//.test(ua);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 
-const me={id:null,name:'',color:'#5865f2',muted:false,deaf:false,fx:'normal',sharing:false,el:null};
-const peers=new Map();
-let peer=null,lobby=null,room='',raw=null,ctx=null,inG=null,bus=null,monG=null,dest=null,out=null,meAn=null,fxNodes=[],unread=0,spinning=false,rot=0,tries=0;
-let srcN=null,hp=null,lp=null,gate=null,gateAn=null,cleanOn=true;
-let myScreen=null;const scrCalls=new Map();let stageOwner=null;
-let volM=store.get('opta-vm',1);const volP=store.get('opta-vp',{});let volTarget=null;
-let activeTab='voice';
-let adminAuthed=false;
-
-$('#nm').value=store.get('opta-name','');
-$('#rm').value=clean(decodeURIComponent(location.hash.slice(1)))||('oda-'+(1000+rnd(9000)));
-
-/* ---------- ROOM REGISTRY FOR ADMIN ---------- */
-function getRooms(){
-  const list=store.get('opta-rooms',[]);
-  return Array.isArray(list)?list:[];
-}
-function saveRooms(list){
-  store.set('opta-rooms',list);
-  if(adminAuthed)renderAdminRooms();
-}
-function upsertRoom(code,owner,usersCount){
-  if(!code)return;
-  const list=getRooms();
-  const idx=list.findIndex(r=>r.code===code);
-  const item={
-    code,
-    owner:owner||'-',
-    users:typeof usersCount==='number'?usersCount:1,
-    active:!!room&&room===code,
-    createdAt:idx>=0?list[idx].createdAt:nowDate(),
-    updatedAt:nowDate()
-  };
-  if(idx>=0)list[idx]=item;
-  else list.unshift(item);
-  saveRooms(list);
-}
-function syncCurrentRoomStats(){
-  if(!room)return;
-  const count=1+[...peers.values()].filter(p=>p.hello).length;
-  upsertRoom(room,me.name,count);
-}
-
-const err=t=>$('#jerr').textContent=t;
-const status=t=>$('#rstat').textContent=t;
-let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),3000)}
-function float(el,e){if(!el)return;const d=document.createElement('div');d.className='fl';d.textContent=e;el.appendChild(d);setTimeout(()=>d.remove(),1650)}
-
-/* ---------- NAVIGATION (DISCORD CHANNELS) ---------- */
-function switchTab(tab){
-  activeTab=tab;
-  $('#sidebar').classList.remove('open');
-  $('#nav-voice').classList.toggle('active',tab==='voice');
-  $('#nav-text').classList.toggle('active',tab==='text');
-  $('#voice-view').classList.toggle('hide',tab!=='voice');
-  $('#chat-view').classList.toggle('hide',tab!=='text');
-  if(tab==='voice'){
-    $('#top-title').innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>Genel Ses</span>';
-    $('#top-topic').textContent='Sesli sohbet, ekran paylaşımı ve etkinlikler';
-  }else{
-    $('#top-title').innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg><span>genel-sohbet</span>';
-    $('#top-topic').textContent='Odadaki arkadaşlarınla yazılı sohbet';
-    unread=0;$('#unr').classList.add('hide');
-    $('#ci').focus();
-  }
-}
-$('#nav-voice').onclick=()=>switchTab('voice');
-$('#nav-text').onclick=()=>switchTab('text');
-$('#pchat').onclick=()=>switchTab('text');
-$('#mob-menu').onclick=()=>$('#sidebar').classList.toggle('open');
-
-/* ---------- SOUNDS ---------- */
-function blip(f=880,d=.08,type='sine',v=.08){if(!ctx)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d+.02)}
-function fanfare(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>blip(f,.18,'triangle',.1),i*110))}
-
-/* ---------- FILTERS & NOISE SUPPRESSION ---------- */
-function curve(k){const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=(1+k)*x/(1+k*Math.abs(x))}return c}
-function ring(i,o,f){const g=ctx.createGain();g.gain.value=0;const os=ctx.createOscillator();os.frequency.value=f;os.connect(g.gain);os.start();const b=ctx.createGain();b.gain.value=1.6;i.connect(g);g.connect(b);b.connect(o);return[g,os,b]}
-const FX={
-  normal:(i,o)=>{i.connect(o);return[]},
-  robot:(i,o)=>ring(i,o,55),
-  uzayli:(i,o)=>{const h=ctx.createBiquadFilter();h.type='highpass';h.frequency.value=280;const r=ring(h,o,420);i.connect(h);return[h,...r]},
-  telsiz:(i,o)=>{const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1600;bp.Q.value=1.4;const ws=ctx.createWaveShaper();ws.curve=curve(30);const g=ctx.createGain();g.gain.value=.55;i.connect(bp);bp.connect(ws);ws.connect(g);g.connect(o);return[bp,ws,g]},
-  magara:(i,o)=>{const d=ctx.createDelay(1);d.delayTime.value=.24;const fb=ctx.createGain();fb.gain.value=.45;const l=ctx.createBiquadFilter();l.type='lowpass';l.frequency.value=2400;i.connect(o);i.connect(d);d.connect(l);l.connect(fb);fb.connect(d);l.connect(o);return[d,fb,l]}
+const GUIDE={
+  chrome:{t:'Chrome',s:[['Opta\'yı indir\'e bas','Sayfanın üstündeki düğmeye bas. Chrome "Uygulama yüklensin mi?" diye sorar.'],['Yükle\'ye tıkla','Opta kendi penceresinde açılır. Masaüstünde ve başlat menüsünde simgesi olur.'],['Düğme çıkmazsa','Adres çubuğunun sağındaki ekran ve ok simgesine ya da ⋮ menüsündeki "Yükle" seçeneğine tıkla.']]},
+  edge:{t:'Edge',s:[['Opta\'yı indir\'e bas','Edge kurulum penceresini açar.'],['Yükle\'ye tıkla','Opta kendi penceresinde açılır, başlat menüsüne ve görev çubuğuna sabitleyebilirsin.'],['Düğme çıkmazsa','··· menüsünden Uygulamalar > "Bu siteyi uygulama olarak yükle"yi seç.']]},
+  opera:{t:'Opera / Firefox',s:[['Tarayıcıda kullan','"Tarayıcıda aç"a bas; Opta bu tarayıcıda da tam çalışır.'],['Ayrı uygulama istersen','Bu sayfayı Chrome ya da Edge ile aç ve "Opta\'yı indir"e bas.']]},
+  android:{t:'Android',s:[['Chrome ile aç','Bu sayfayı Chrome ile aç ve "Opta\'yı indir"e bas.'],['Yükle\'ye dokun','Opta ana ekranına bir uygulama olarak eklenir.']]},
+  iphone:{t:'iPhone / iPad',s:[['Safari ile aç','Bu sayfayı Safari\'de aç.'],['Paylaş\'a dokun','Alttaki kare ve yukarı ok simgesine dokun.'],['Ana Ekrana Ekle','Listeden "Ana Ekrana Ekle"yi seç, sonra Ekle\'ye dokun. Opta ana ekranında uygulama olarak durur.']]}
 };
-function setFx(n){
-  if(!FX[n])n='normal';
-  inG.disconnect();inG.connect(meAn);
-  fxNodes.forEach(x=>{try{x.disconnect()}catch(e){}try{x.stop&&x.stop()}catch(e){}});
-  fxNodes=FX[n](inG,bus);me.fx=n;
-  $('#bfx').classList.toggle('on',n!=='normal');
-  $('#pfx').classList.toggle('on',n!=='normal');
-  document.querySelectorAll('#fxg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fx===n));
+const order=['chrome','edge','opera','android','iphone'];
+let cur=isIOS?'iphone':isAndroid?'android':(isOpera||isFirefox||isSafari)?'opera':isEdge?'edge':'chrome';
+function paint(){
+  $('#tabs').innerHTML=order.map(k=>`<button role="tab" id="t-${k}" aria-selected="${k===cur}" aria-controls="steps" data-k="${k}">${GUIDE[k].t}</button>`).join('');
+  $('#steps').innerHTML=GUIDE[cur].s.map(([b,s])=>`<li><div><b>${b}</b><span>${s}</span></div></li>`).join('');
 }
-$('#fxg').innerHTML=Object.entries(FXN).map(([k,v])=>`<button data-fx="${k}" aria-pressed="false">${v}</button>`).join('');
+paint();
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;paint();$('#t-'+cur).focus()});
+$('#tabs').addEventListener('keydown',e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const i=order.indexOf(cur)+(e.key==='ArrowRight'?1:-1);cur=order[(i+order.length)%order.length];paint();$('#t-'+cur).focus()});
 
-function setClean(on){
-  cleanOn=on;
-  if(!srcN)return;
-  try{srcN.disconnect()}catch(e){}
-  if(on)srcN.connect(hp);else{srcN.connect(inG);gate.gain.cancelScheduledValues(0);gate.gain.value=1}
-  const t=raw&&raw.getAudioTracks()[0];
-  if(t&&t.applyConstraints)t.applyConstraints({echoCancellation:true,autoGainControl:true,noiseSuppression:on}).catch(()=>{});
-  $('#clean').checked=on;store.set('opta-clean',on);
-}
-const gbuf=new Float32Array(1024);let gOpen=0;
-setInterval(()=>{
-  if(!ctx||!cleanOn||!gateAn)return;
-  gateAn.getFloatTimeDomainData(gbuf);let s=0;for(let i=0;i<gbuf.length;i++)s+=gbuf[i]*gbuf[i];
-  const now=performance.now();if(Math.sqrt(s/gbuf.length)>.012)gOpen=now;
-  const want=now-gOpen<350?1:0;gate.gain.setTargetAtTime(want,ctx.currentTime,want?.01:.08);
-},20);
-
-/* ---------- SAFE MIC HELPER ---------- */
-function getMicWithTimeout(ms=4000){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return Promise.resolve(null);
-  return Promise.race([
-    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:cleanOn,autoGainControl:true}}).catch(()=>null),
-    new Promise(res=>setTimeout(()=>res(null),ms))
-  ]);
-}
-
-/* ---------- JOIN ---------- */
-async function joinRoom(e){
-  if(e)e.preventDefault();
-  const btn=$('#jbtn');
-  if(btn.disabled)return;
-  const nm=$('#nm').value.trim().slice(0,20);
-  const rm=clean($('#rm').value);
-  if(!nm){err('Lütfen bir kullanıcı adı yaz.');$('#nm').focus();return}
-  if(!rm){err('Lütfen bir oda kodu yaz.');$('#rm').focus();return}
-  if(typeof Peer==='undefined'){err('Bağlantı kütüphanesi yüklenemedi. İnternetini kontrol edip sayfayı yenile.');return}
-
-  btn.disabled=true;
-  btn.textContent='Bağlanılıyor...';
-  err('Mikrofon ve ses motoru hazırlanıyor...');
-
-  try{
-    cleanOn=store.get('opta-clean',true);
-    raw=await getMicWithTimeout(4000);
-
-    store.set('opta-name',nm);
-    me.name=nm;me.color=COLORS[hash(nm)%COLORS.length];room=rm;
-    try{history.replaceState(null,'','#'+rm)}catch(x){}
-
-    ctx=new(window.AudioContext||window.webkitAudioContext)();
-    if(ctx.state==='suspended')await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,1000))]);
-
-    hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=85;
-    lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;
-    gate=ctx.createGain();gateAn=ctx.createAnalyser();gateAn.fftSize=1024;
-    inG=ctx.createGain();
-    hp.connect(lp);lp.connect(gate);lp.connect(gateAn);gate.connect(inG);
-    meAn=ctx.createAnalyser();meAn.fftSize=512;
-    dest=ctx.createMediaStreamDestination();out=dest.stream;
-    bus=ctx.createGain();bus.connect(dest);monG=ctx.createGain();monG.gain.value=0;bus.connect(monG);monG.connect(ctx.destination);
-
-    if(raw){
-      srcN=ctx.createMediaStreamSource(raw);
-      setClean(cleanOn);
-    }else{
-      me.muted=true;
-      $('#bmic').classList.add('off');$('#bmic').setAttribute('aria-pressed','true');
-      $('#pmic').classList.add('off');
-      $('#me-sub').textContent='Mikrofon Yok (Dinleyici)';
-    }
-    setFx('normal');
-
-    $('#join').classList.add('hide');
-    $('#app').classList.remove('hide');
-    $('#rname').textContent=rm;
-    $('#rail-srv').textContent=initials(rm);
-    $('#me-nm').textContent=nm;
-    $('#me-av').textContent=initials(nm);
-    $('#me-av').style.setProperty('--c',me.color);
-
-    upsertRoom(rm,nm,1);
-    tile(me,true);renderLists();start();
-    blip(520,.08);setTimeout(()=>blip(780,.1),70);
-    if(raw){
-      sys('Sunucuya bağlandın. Davet linkini kopyalayıp arkadaşlarını çağırabilirsin.');
-    }else{
-      sys('Mikrofon bulunamadı veya izin verilmedi; odaya dinleyici modunda katıldın.');
-      toast('Mikrofon erişimi yok, dinleyici modundasın');
-    }
-  }catch(ex){
-    btn.disabled=false;
-    btn.textContent='Sunucuya Katıl';
-    err('Başlatma hatası: '+(ex&&ex.message?ex.message:'Bilinmeyen hata'));
+const say=t=>$('#dlstate').textContent=t;
+let prompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e});
+window.addEventListener('appinstalled',()=>{prompt=null;$('#dllabel').textContent='Opta yüklendi';say('Opta yüklendi! Masaüstünden ya da başlat menüsünden açabilirsin.')});
+if(standalone){location.replace('/app/')}
+if(isIOS||isAndroid)$('#dllabel').textContent='Opta\'yı yükle';
+async function download(){
+  if(prompt){
+    prompt.prompt();
+    try{const r=await prompt.userChoice;if(r.outcome==='dismissed')say('Kurulum iptal edildi. İstediğin zaman tekrar deneyebilirsin.')}catch(e){}
+    prompt=null;return;
   }
+  cur=isIOS?'iphone':isAndroid?'android':(isOpera||isFirefox||isSafari)?'opera':isEdge?'edge':'chrome';paint();
+  say(isIOS?'iPhone\'da kurulum Safari\'nin Paylaş menüsünden yapılıyor, adımlar aşağıda.':(isOpera||isFirefox||isSafari)?'Bu tarayıcı uygulama kurmayı desteklemiyor. "Tarayıcıda aç" ile kullanabilir ya da Chrome veya Edge ile kurabilirsin.':'Kurulum penceresi açılmadı. Opta zaten yüklü olabilir; değilse aşağıdaki adımları izle.');
+  $('#kurulum').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
-
-$('#jf').addEventListener('submit',joinRoom);
-$('#jbtn').addEventListener('click',joinRoom);
-
-function start(){
-  status('Sinyal sunucusuna bağlanılıyor…');
-  peer=new Peer({
-    config:{
-      iceServers:[
-        {urls:'stun:stun.l.google.com:19302'},
-        {urls:'stun:stun1.l.google.com:19302'}
-      ]
-    }
-  });
-  peer.on('open',id=>{me.id=id;claim(true)});
-  peer.on('connection',c=>wire(c));
-  peer.on('call',call=>{
-    if(call.metadata&&call.metadata.kind==='screen'){onScreenCall(call);return}
-    call.answer(out);onCall(call);
-  });
-  peer.on('disconnected',()=>{status('Yeniden bağlanıyor…');setTimeout(()=>{try{peer.destroyed||peer.reconnect()}catch(e){}},1500)});
-  peer.on('error',e=>{if(e.type!=='peer-unavailable')status('Bağlantı hatası: '+e.type)});
-}
-
-function claim(first){
-  if(lobby)return;
-  const l=new Peer(PFX+room,{
-    config:{
-      iceServers:[
-        {urls:'stun:stun.l.google.com:19302'},
-        {urls:'stun:stun1.l.google.com:19302'}
-      ]
-    }
-  });
-  l.on('open',()=>{
-    lobby=l;
-    if(first)status(peers.size?'Genel Ses / Bağlı':'Oda kuruldu, bekleniyor');
-    l.on('connection',c=>c.on('open',()=>{c.send({t:'list',ids:[me.id,...peers.keys()]});setTimeout(()=>{try{c.close()}catch(e){}},3000)}));
-  });
-  l.on('error',e=>{if(e.type==='unavailable-id'){try{l.destroy()}catch(x){}if(first)ask()}});
-}
-function ask(){
-  status('Odaya bağlanılıyor…');
-  const c=peer.connect(PFX+room,{reliable:true});let got=false;
-  c.on('data',d=>{
-    if(got||!d||d.t!=='list'||!Array.isArray(d.ids))return;got=true;
-    const ids=d.ids.filter(i=>typeof i==='string'&&i!==me.id&&!peers.has(i));
-    ids.forEach(dial);
-    status('Genel Ses / Bağlı');
-    setTimeout(()=>{try{c.close()}catch(e){}},500);
-  });
-  setTimeout(()=>{
-    if(got)return;try{c.close()}catch(e){}
-    if(++tries<5)claim(true);else status('Bağlantı zaman aşımı');
-  },7000);
-}
-setInterval(()=>{if(peer&&me.id&&!lobby&&tries<5&&[me.id,...peers.keys()].sort()[0]===me.id)claim(false)},20000);
-
-function dial(id){
-  if(peers.has(id))return;
-  wire(peer.connect(id,{reliable:true}));
-  onCall(peer.call(id,out));
-}
-function getP(id){
-  let p=peers.get(id);
-  if(!p){p={id,name:'Bağlanıyor…',color:'#5865f2',muted:false,deaf:false,fx:'normal',sharing:false,el:null};peers.set(id,p);tile(p);renderLists()}
-  return p;
-}
-function wire(c){
-  const p=getP(c.peer);p.conn=c;
-  const pc=c.peerConnection;
-  if(pc){
-    pc.addEventListener('iceconnectionstatechange',()=>{
-      if(pc.iceConnectionState==='failed'||pc.iceConnectionState==='closed')drop(c.peer);
-    });
-  }
-  c.on('open',()=>c.send({t:'hello',name:me.name,color:me.color,muted:me.muted,deaf:me.deaf,fx:me.fx,sharing:me.sharing}));
-  c.on('data',d=>onData(p,d));
-  c.on('close',()=>drop(c.peer));
-  c.on('error',()=>drop(c.peer));
-}
-function playEl(a){a.play().catch(()=>$('#tap').classList.remove('hide'))}
-function onCall(call){
-  if(!call)return;
-  const p=getP(call.peer);p.call=call;
-  call.on('stream',s=>{
-    if(p.stream===s)return;p.stream=s;
-    if(!p.audio){p.audio=new Audio();p.audio.autoplay=true;p.audio.setAttribute('playsinline','')}
-    p.audio.srcObject=s;
-    p.audio.muted=true;
-    playEl(p.audio);
-    try{
-      const an=ctx.createAnalyser();an.fftSize=512;
-      const sn=ctx.createMediaStreamSource(s);
-      p.an=an;
-      p.gain=ctx.createGain();
-      sn.connect(an);
-      sn.connect(p.gain);
-      p.gain.connect(ctx.destination);
-    }catch(e){
-      p.audio.muted=false;
-    }
-    applyVol(p);
-  });
-  call.on('close',()=>drop(call.peer));
-}
-function drop(id){
-  const p=peers.get(id);if(!p)return;peers.delete(id);
-  try{p.conn&&p.conn.close()}catch(e){}try{p.call&&p.call.close()}catch(e){}try{p.scr&&p.scr.close()}catch(e){}
-  const sc=scrCalls.get(id);if(sc){try{sc.close()}catch(e){}scrCalls.delete(id)}
-  if(p.audio){p.audio.pause();p.audio.srcObject=null}
-  if(p.gain){try{p.gain.disconnect()}catch(e){}}
-  hideStage(id);
-  p.el&&p.el.remove();
-  if(p.hello){sys(p.name+' odadan ayrıldı');blip(330,.12)}
-  renderLists();syncCurrentRoomStats();
-  if(!lobby)setTimeout(()=>{if(!lobby&&me.id&&[me.id,...peers.keys()].sort()[0]===me.id)claim(false)},1200+rnd(1000));
-}
-const bc=m=>{for(const p of peers.values())if(p.conn&&p.conn.open)try{p.conn.send(m)}catch(e){}};
-const sendSt=()=>bc({t:'st',muted:me.muted,deaf:me.deaf,fx:me.fx,sharing:me.sharing});
-
-function onData(p,d){
-  if(!d||typeof d!=='object')return;
-  switch(d.t){
-    case 'hello':
-      p.name=String(d.name||'?').slice(0,20);p.color=COLORS.includes(d.color)?d.color:'#5865f2';
-      p.muted=!!d.muted;p.deaf=!!d.deaf;p.fx=FXN[d.fx]?d.fx:'normal';p.sharing=!!d.sharing;
-      if(!p.hello){
-        p.hello=true;sys(p.name+' sunucuya katıldı');blip(660,.09);blip(990,.11);
-        if(myScreen&&!scrCalls.has(p.id))shareTo(p.id);
-      }
-      applyVol(p);
-      tile(p);renderLists();syncCurrentRoomStats();break;
-    case 'st':p.muted=!!d.muted;p.deaf=!!d.deaf;p.fx=FXN[d.fx]?d.fx:'normal';p.sharing=!!d.sharing;if(!p.sharing)hideStage(p.id);tile(p);renderLists();break;
-    case 'chat':{const x=String(d.x||'').slice(0,500);addMsg(p.name,p.color,x);break}
-    case 'react':if(REACTS.includes(d.e)){float(p.el,d.e);blip(1200,.05,'sine',.05)}break;
-    case 'spin':runSpin(d,p.name);break;
-  }
-}
-
-/* ---------- CARDS & SIDEBAR LISTS ---------- */
-function tile(p,self){
-  if(!p.el){
-    p.el=document.createElement('div');
-    p.el.className='tile'+(self?'':' peer');
-    if(!self){
-      p.el.tabIndex=0;p.el.setAttribute('role','button');p.el.title='Kullanıcı sesini ayarla';
-      const o=e=>{e.stopPropagation();openVol(p)};
-      p.el.onclick=o;p.el.onkeydown=e=>{if(e.key==='Enter')o(e)};
-    }
-    p.el.innerHTML='<div class="av"></div><div class="tile-foot"><span class="nm-tag"></span><div class="bd"></div></div>';
-    self?$('#tiles').prepend(p.el):$('#tiles').appendChild(p.el);
-  }
-  p.el.style.setProperty('--c',p.color);
-  p.el.querySelector('.av').textContent=initials(p.name);
-  p.el.querySelector('.nm-tag').textContent=p.name+(self?' (Sen)':'');
-  const b=[];
-  if(p.deaf)b.push(['m','Sağır']);else if(p.muted)b.push(['m','Susturuldu']);
-  if(p.sharing)b.push(['s','CANLI']);
-  if(p.fx!=='normal')b.push(['f',FXN[p.fx]]);
-  p.el.querySelector('.bd').innerHTML=b.map(x=>`<span class="${x[0]}">${esc(x[1])}</span>`).join('');
-}
-
-function renderLists(){
-  const all=[me,...[...peers.values()].filter(p=>p.hello)];
-  $('#rcount').textContent=all.length;
-
-  $('#vc-list').innerHTML=all.map(u=>{
-    const self=u===me;
-    const icons=(u.muted?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/></svg>':'')
-      +(u.deaf?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M3 18v-6a9 9 0 0 1 14.77-6.93"/></svg>':'');
-    return `<div class="vc-user" data-uid="${self?'me':esc(u.id)}" style="--c:${u.color}">
-      <div class="vc-av">${esc(initials(u.name))}</div>
-      <span>${esc(u.name)}</span>
-      ${u.sharing?'<span class="vc-live">CANLI</span>':''}
-      <div class="vc-icons">${icons}</div>
-    </div>`;
-  }).join('');
-
-  $('#mem-list').innerHTML=all.map(u=>{
-    const self=u===me;
-    const sub=u.sharing?'Ekran paylaşıyor':(u.fx!=='normal'?FXN[u.fx]+' efekti':'Genel Ses kanalında');
-    return `<div class="mem-row" data-uid="${self?'me':esc(u.id)}">
-      <div class="mem-av" style="--c:${u.color}">${esc(initials(u.name))}</div>
-      <div class="mem-info"><b>${esc(u.name)}${self?' (Sen)':''}</b><small>${esc(sub)}</small></div>
-    </div>`;
-  }).join('');
-}
-
-$('#vc-list').addEventListener('click',e=>{
-  const r=e.target.closest('.vc-user');if(!r)return;
-  const id=r.dataset.uid;if(id!=='me'&&peers.has(id))openVol(peers.get(id));
-});
-$('#mem-list').addEventListener('click',e=>{
-  const r=e.target.closest('.mem-row');if(!r)return;
-  const id=r.dataset.uid;if(id!=='me'&&peers.has(id))openVol(peers.get(id));
-});
-
-const buf=new Uint8Array(512);
-function checkTalk(u,an,off){
-  if(!an)return;
-  an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}
-  const speaking=!off&&Math.sqrt(s/buf.length)>.035;
-  u.el&&u.el.classList.toggle('talk',speaking);
-  const uid=u===me?'me':u.id;
-  const sideEl=document.querySelector(`.vc-user[data-uid="${uid}"]`);
-  if(sideEl)sideEl.classList.toggle('talk',speaking);
-  if(u===me)$('#me-dock').classList.toggle('talk',speaking);
-}
-setInterval(()=>{
-  if(!ctx)return;
-  checkTalk(me,meAn,me.muted);
-  for(const p of peers.values())checkTalk(p,p.an,p.muted);
-},110);
-
-/* ---------- DISCORD CHAT ---------- */
-function push(d){const m=$('#msgs');const near=m.scrollHeight-m.scrollTop-m.clientHeight<140;m.appendChild(d);if(near)m.scrollTop=m.scrollHeight}
-function addMsg(n,c,x,self){
-  const d=document.createElement('div');d.className='d-msg';
-  const col=COLORS.includes(c)?c:'#5865f2';
-  d.innerHTML=`<div class="d-av" style="--c:${col}">${esc(initials(n))}</div>
-    <div class="d-body">
-      <div class="d-head"><b style="color:${col}">${esc(n)}</b><span class="d-time">${nowTime()}</span></div>
-      <div class="d-text"></div>
-    </div>`;
-  d.querySelector('.d-text').textContent=x;
-  push(d);
-  if(!self&&activeTab!=='text'){unread++;$('#unr').textContent=unread;$('#unr').classList.remove('hide');blip(740,.06)}
-}
-function sys(x){const d=document.createElement('div');d.className='sys';d.textContent=x;push(d)}
-function send(){
-  const x=$('#ci').value.trim().slice(0,500);if(!x)return;
-  $('#ci').value='';
-  addMsg(me.name,me.color,x,true);bc({t:'chat',x});
-}
-$('#cf').addEventListener('submit',e=>{e.preventDefault();send()});
-
-/* ---------- SCREEN SHARE ---------- */
-function showStage(id,stream,name,self){
-  const v=$('#sv');v.srcObject=stream;v.muted=!!self||me.deaf;
-  v.volume=Math.min(1,volM);
-  stageOwner=id;
-  $('#slab').textContent=self?'Ekranını paylaşıyorsun':name+' ekranını yayınlıyor';
-  $('#stage').classList.remove('hide');$('#voice-view').classList.add('staged');playEl(v);
-}
-function hideStage(id){
-  if(stageOwner!==id)return;stageOwner=null;
-  const v=$('#sv');v.srcObject=null;$('#stage').classList.add('hide');$('#voice-view').classList.remove('staged');
-}
-function onScreenCall(call){
-  const p=getP(call.peer);try{p.scr&&p.scr.close()}catch(e){}p.scr=call;
-  call.answer();
-  call.on('stream',s=>{
-    if(!me.sharing&&(!stageOwner||stageOwner===p.id))showStage(p.id,s,p.name,false);
-    else toast(p.name+' de yayın başlattı');
-  });
-  call.on('close',()=>{if(p.scr===call){p.scr=null;hideStage(p.id)}});
-}
-function shareTo(id){if(!myScreen)return;try{const c=peer.call(id,myScreen,{metadata:{kind:'screen'}});if(c)scrCalls.set(id,c)}catch(e){}}
-async function startShare(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Bu cihaz ekran paylaşımını desteklemiyor.');return}
-  try{myScreen=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30}},audio:true})}catch(e){myScreen=null;return}
-  me.sharing=true;$('#bscr').classList.add('on');$('#pscr').classList.add('on');
-  myScreen.getVideoTracks()[0].addEventListener('ended',stopShare);
-  for(const p of peers.values())if(p.hello)shareTo(p.id);
-  showStage('me',myScreen,me.name,true);tile(me,true);renderLists();sendSt();
-}
-function stopShare(){
-  if(!myScreen)return;myScreen.getTracks().forEach(t=>t.stop());myScreen=null;
-  for(const c of scrCalls.values())try{c.close()}catch(e){}scrCalls.clear();
-  me.sharing=false;$('#bscr').classList.remove('on');$('#pscr').classList.remove('on');hideStage('me');tile(me,true);renderLists();sendSt();
-}
-$('#bscr').onclick=$('#pscr').onclick=()=>me.sharing?stopShare():startShare();
-$('#sfull').onclick=()=>{const v=$('#sv'),s=$('#stage');try{(s.requestFullscreen?s.requestFullscreen():v.webkitEnterFullscreen())}catch(e){}};
-
-/* ---------- CONTROLS ---------- */
-$('#reacts').innerHTML=REACTS.map(e=>`<button data-e="${e}" aria-label="Tepki ${e}">${e}</button>`).join('');
-$('#reacts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;float(me.el,b.dataset.e);bc({t:'react',e:b.dataset.e})});
-
-function setMute(v){
-  if(!raw){toast('Mikrofon bağlı değil');return}
-  me.muted=v;raw.getAudioTracks().forEach(t=>t.enabled=!v);
-  $('#bmic').classList.toggle('off',v);$('#bmic').setAttribute('aria-pressed',v);
-  $('#pmic').classList.toggle('off',v);
-  $('#me-sub').textContent=me.deaf?'Sağırlaştırıldı':(v?'Susturuldu':'Çevrimiçi');
-  tile(me,true);renderLists();sendSt();
-}
-function vol(p){return me.deaf?0:volM*(volP[p.name]!=null?volP[p.name]:1)}
-function applyVol(p){
-  const v=vol(p);
-  if(p.gain&&ctx){
-    p.gain.gain.setTargetAtTime(v,ctx.currentTime,0.015);
-    if(p.audio)p.audio.muted=true;
-  }else if(p.audio){
-    p.audio.volume=Math.min(1,v);
-    p.audio.muted=v===0;
-  }
-}
-function setDeaf(v){
-  me.deaf=v;
-  for(const p of peers.values())applyVol(p);
-  if(stageOwner&&stageOwner!=='me')$('#sv').muted=v;
-  $('#bdeaf').classList.toggle('off',v);$('#bdeaf').setAttribute('aria-pressed',v);
-  if(raw)setMute(v);else{tile(me,true);renderLists();sendSt()}
-}
-$('#bmic').onclick=$('#pmic').onclick=()=>{if(me.deaf)setDeaf(false);else setMute(!me.muted);blip(me.muted?380:680,.07)};
-$('#bdeaf').onclick=()=>{setDeaf(!me.deaf);blip(me.deaf?280:580,.07)};
-
-document.addEventListener('keydown',e=>{
-  if(e.key.toLowerCase()==='m'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&raw)$('#bmic').click();
-  if(e.key==='Escape'){$('#volpop').classList.add('hide');$('#fxpop').classList.add('hide');$('#admin-modal').classList.add('hide');if(!spinning)$('#wheel').classList.add('hide')}
-});
-
-$('#bfx').onclick=$('#pfx').onclick=$('#bset').onclick=$('#me-dock').onclick=()=>$('#fxpop').classList.remove('hide');
-$('#fxclose').onclick=()=>$('#fxpop').classList.add('hide');
-$('#fxg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setFx(b.dataset.fx);tile(me,true);renderLists();sendSt();toast('Efekt: '+FXN[me.fx])});
-$('#clean').onchange=e=>{setClean(e.target.checked);toast(e.target.checked?'Gürültü engelleme aktif':'Gürültü engelleme kapalı')};
-$('#mon').onchange=e=>{if(monG)monG.gain.value=e.target.checked?1:0};
-$('#vm').value=Math.round(volM*100);$('#vmo').textContent=$('#vm').value+'%';
-$('#vm').oninput=e=>{
-  volM=e.target.value/100;$('#vmo').textContent=e.target.value+'%';store.set('opta-vm',volM);
-  for(const p of peers.values())applyVol(p);
-  if(stageOwner&&stageOwner!=='me')$('#sv').volume=Math.min(1,volM);
-};
-
-function openVol(p){volTarget=p;$('#fxpop').classList.add('hide');$('#vpn').textContent=p.name;const v=Math.round((volP[p.name]!=null?volP[p.name]:1)*100);$('#vp').value=v;$('#vpo').textContent=v+'%';$('#volpop').classList.remove('hide')}
-$('#volclose').onclick=()=>$('#volpop').classList.add('hide');
-$('#vp').oninput=e=>{if(!volTarget)return;volP[volTarget.name]=e.target.value/100;$('#vpo').textContent=e.target.value+'%';store.set('opta-vp',volP);applyVol(volTarget)};
-
-$('#rail-wheel').onclick=$('#side-wheel').onclick=openWheel;
-
-/* ---------- ADMIN PANEL ---------- */
-function openAdmin(){
-  $('#admin-err').textContent='';
-  $('#admin-pw').value='';
-  $('#admin-login').classList.toggle('hide',adminAuthed);
-  $('#admin-dash').classList.toggle('hide',!adminAuthed);
-  $('#admin-modal').classList.remove('hide');
-  if(adminAuthed)renderAdminRooms();
-  else setTimeout(()=>$('#admin-pw').focus(),50);
-}
-function closeAdmin(){
-  $('#admin-modal').classList.add('hide');
-}
-$('#rail-admin').onclick=$('#side-admin').onclick=openAdmin;
-$('#admin-close-1').onclick=$('#admin-close-2').onclick=closeAdmin;
-$('#admin-lock').onclick=()=>{
-  adminAuthed=false;
-  $('#admin-login').classList.remove('hide');
-  $('#admin-dash').classList.add('hide');
-  $('#admin-pw').value='';
-  toast('Admin paneli kilitlendi');
-};
-$('#admin-lf').addEventListener('submit',e=>{
-  e.preventDefault();
-  if($('#admin-pw').value===ADMIN_PASS){
-    adminAuthed=true;
-    $('#admin-err').textContent='';
-    $('#admin-login').classList.add('hide');
-    $('#admin-dash').classList.remove('hide');
-    renderAdminRooms();
-    toast('Admin paneline giriş yapıldı');
-  }else{
-    $('#admin-err').textContent='Şifre hatalı.';
-  }
-});
-function renderAdminRooms(){
-  const list=getRooms().map(r=>({...r,active:!!room&&r.code===room,users:room===r.code?(1+[...peers.values()].filter(p=>p.hello).length):(r.users||0)}));
-  const activeRooms=list.filter(r=>r.active);
-  const totalUsers=activeRooms.reduce((a,b)=>a+(b.users||0),0);
-  $('#adm-total').textContent=list.length;
-  $('#adm-active').textContent=activeRooms.length;
-  $('#adm-users').textContent=totalUsers;
-
-  if(!list.length){
-    $('#adm-tbody').innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:18px">Henüz oluşturulmuş oda kaydı yok.</td></tr>';
-    return;
-  }
-  $('#adm-tbody').innerHTML=list.map(r=>`
-    <tr>
-      <td><b>${esc(r.code)}</b></td>
-      <td>${esc(r.owner||'-')}</td>
-      <td>${r.users}</td>
-      <td><span class="${r.active?'badge-live':'badge-idle'}">${r.active?'Aktif':'Kayıtlı'}</span></td>
-      <td>${esc(r.updatedAt||r.createdAt||'-')}</td>
-      <td>
-        <div class="row-acts">
-          <button type="button" class="btn-sm" data-act="copy" data-code="${esc(r.code)}">Link</button>
-          <button type="button" class="btn-sm" data-act="join" data-code="${esc(r.code)}">Geç</button>
-          <button type="button" class="btn-sm btn-danger" data-act="del" data-code="${esc(r.code)}">Sil</button>
-        </div>
-      </td>
-    </tr>
-  `).join('');
-}
-$('#adm-tbody').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-act]');if(!b)return;
-  const code=b.dataset.code,act=b.dataset.act;
-  if(act==='copy'){
-    const u=location.href.split('#')[0]+'#'+code;
-    navigator.clipboard&&navigator.clipboard.writeText(u).catch(()=>{});
-    toast(code+' davet linki kopyalandı');
-  }else if(act==='join'){
-    if(room===code){closeAdmin();toast('Zaten bu odadasın');return}
-    $('#rm').value=code;
-    closeAdmin();
-    stopShare();bye();raw&&raw.getTracks().forEach(t=>t.stop());
-    location.hash='#'+code;
-    location.reload();
-  }else if(act==='del'){
-    saveRooms(getRooms().filter(r=>r.code!==code));
-    toast(code+' kaydı silindi');
-  }
-});
-$('#adm-clear').onclick=()=>{
-  saveRooms([]);
-  toast('Tüm oda kayıtları temizlendi');
-};
-
-const copyLink=async()=>{
-  const u=location.href.split('#')[0]+'#'+room;
-  if(location.protocol==='file:'){toast('Oda kodu: '+room);return}
-  try{await navigator.clipboard.writeText(u);toast('Davet bağlantısı panoya kopyalandı')}catch(e){toast(u)}
-};
-$('#copy').onclick=$('#copy-head').onclick=$('#rail-invite').onclick=copyLink;
-
-$('#tap').onclick=()=>{ctx&&ctx.resume();for(const p of peers.values())p.audio&&p.audio.play().catch(()=>{});$('#sv').play().catch(()=>{});$('#tap').classList.add('hide')};
-function bye(){try{lobby&&lobby.destroy()}catch(e){}try{peer&&peer.destroy()}catch(e){}}
-window.addEventListener('pagehide',bye);
-$('#leave').onclick=$('#pleave').onclick=()=>{stopShare();bye();raw&&raw.getTracks().forEach(t=>t.stop());location.reload()};
-
-/* ---------- WHEEL ---------- */
-const cv=$('#wc'),g2=cv.getContext('2d');
-const SEG=['#2b2d31','#383a40'];
-let wnames=[];
-function draw(){
-  const W=cv.width,c=W/2,r=c-8,n=Math.max(wnames.length,1),s=Math.PI*2/n;
-  g2.clearRect(0,0,W,W);
-  for(let i=0;i<n;i++){
-    const a=rot+i*s;g2.beginPath();g2.moveTo(c,c);g2.arc(c,c,r,a,a+s);g2.closePath();
-    g2.fillStyle=SEG[i%SEG.length];g2.fill();g2.strokeStyle='#1e1f22';g2.lineWidth=4;g2.stroke();
-    g2.save();g2.translate(c,c);g2.rotate(a+s/2);g2.fillStyle='#f2f3f5';g2.font='600 28px Inter,sans-serif';g2.textAlign='right';g2.textBaseline='middle';
-    const t=wnames[i]||'';g2.fillText(t.length>12?t.slice(0,11)+'…':t,r-22,0);g2.restore();
-  }
-  g2.beginPath();g2.arc(c,c,34,0,Math.PI*2);g2.fillStyle='#5865f2';g2.fill();
-}
-function names(){return [me.name,...[...peers.values()].filter(p=>p.hello).map(p=>p.name)]}
-function openWheel(){$('#wheel').classList.remove('hide');if(!spinning){wnames=names();draw()}}
-$('#wclose').onclick=()=>$('#wheel').classList.add('hide');
-$('#wspin').onclick=()=>{
-  if(spinning)return;
-  const ns=names(),kind=Math.random()<.5?'d':'c',list=kind==='d'?TRUTH:DARE;
-  const d={t:'spin',names:ns,idx:rnd(ns.length),kind,q:list[rnd(list.length)],turns:5+rnd(3)};
-  bc(d);runSpin(d,me.name);
-};
-function runSpin(d,by){
-  if(spinning||!Array.isArray(d.names)||!d.names.length||d.names.length>40)return;
-  const ns=d.names.map(x=>String(x).slice(0,20)),idx=Math.max(0,Math.min(ns.length-1,d.idx|0)),turns=Math.max(3,Math.min(9,d.turns|0));
-  const kind=d.kind==='d'?'Doğruluk':'Cesaret',q=String(d.q||'').slice(0,200);
-  spinning=true;wnames=ns;$('#wheel').classList.remove('hide');$('#wspin').disabled=true;
-  $('#wres').textContent=by+' çarkı çeviriyor…';
-  const s=Math.PI*2/ns.length,from=((rot%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
-  let to=-Math.PI/2-(idx+.5)*s;while(to<from)to+=Math.PI*2;to+=turns*Math.PI*2;
-  const T=4200,t0=performance.now();let last=-1;
-  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  (function f(now){
-    const k=reduce?1:Math.min(1,(now-t0)/T),e=1-Math.pow(1-k,3);
-    rot=from+(to-from)*e;draw();
-    const seg=Math.floor(((-Math.PI/2-rot)%(Math.PI*2)+Math.PI*4)/s);if(seg!==last){last=seg;blip(1500,.025,'square',.03)}
-    if(k<1)requestAnimationFrame(f);
-    else{
-      spinning=false;$('#wspin').disabled=false;fanfare();
-      $('#wres').innerHTML=`<div><b>${esc(ns[idx])}</b> → <em>${kind}</em><br>${esc(q)}</div>`;
-      sys(`Çark sonucu: ${ns[idx]} (${kind}) — ${q}`);
-    }
-  })(performance.now());
-}
+$('#dl').onclick=download;
+document.querySelectorAll('[data-dl]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$('#indir').scrollIntoView();$('#dl').focus()}));
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
 }
 </script>
 </body>
